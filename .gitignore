@@ -1,0 +1,32 @@
+# 仿真中间产物 (iverilog / VCS)
+*.vvp
+*.vcd
+*.fsdb
+*.simv
+*.simv.daidir
+csrc/
+*.daidir
+DVEfiles/
+verdiLog/
+novas.*
+ucli.key
+
+# DC/PT 综合与功耗分析产物
+*.rpt
+*.log
+command.log
+*.svf
+*.pvl
+*.mr
+*.syn
+*.syn.v
+alib-*
+WORK/
+default.svf
+
+# 编辑器/系统
+*~
+.*.swp
+.DS_Store
+__pycache__/
+*.pyc

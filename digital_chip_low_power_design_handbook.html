@@ -1,0 +1,2405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>低功耗数字芯片设计 · 学习手册（抽象层级版）</title>
+<style>  :root{
+    --bg:#0f1419; --panel:#1a2029; --panel2:#222b38; --ink:#e6edf3;
+    --dim:#8b97a6; --line:#2c3645; --accent:#5ad1ff; --accent2:#7ee787;
+    --warn:#ffb454; --bad:#ff6b6b; --good:#7ee787; --code:#0d1117;
+    --c01:#5ad1ff; --c02:#7ee787; --c03:#ffb454; --c04:#ff7eb6; --c05:#c792ea;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:104px}
+  body{
+    background:var(--bg);color:var(--ink);
+    font:15px/1.7 -apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+    max-width:1100px;margin:0 auto;padding:0 24px 120px;
+  }
+  header{
+    text-align:center;padding:54px 0 36px;border-bottom:1px solid var(--line);
+    background:radial-gradient(ellipse at top,#1c2735,#0f1419 70%);margin:0 -24px 36px;
+  }
+  header h1{font-size:30px;letter-spacing:1px;font-weight:700}
+  header h1 span{color:var(--accent)}
+  header .sub{color:var(--dim);margin-top:10px;font-size:14px}
+  header .formula{
+    display:inline-block;margin-top:18px;padding:8px 20px;border:1px solid var(--line);
+    border-radius:6px;background:var(--panel);font-family:monospace;color:var(--warn);
+  }
+  header .lead{display:block;margin:14px auto 0;max-width:780px;color:var(--dim);font-size:13px;line-height:1.8;text-align:left}
+  header .lead b{color:var(--accent2)}
+  header .lead .intro{margin-bottom:8px}
+  header .lead ol{margin:6px 0 0;padding-left:22px}
+  header .lead ol li{margin:4px 0}
+  header .lead ol li b{color:var(--accent2)}
+  h2{
+    font-size:24px;margin:56px 0 20px;padding-bottom:10px;border-bottom:2px solid var(--line);
+    display:flex;align-items:center;gap:12px;
+  }
+  h2 .tag{
+    font-size:12px;padding:3px 10px;border-radius:4px;background:var(--accent);color:#0d1117;
+    font-weight:700;font-family:monospace;
+  }
+  h3{font-size:18px;margin:28px 0 12px;color:var(--accent2)}
+  h4{font-size:15px;margin:20px 0 8px;color:var(--ink)}
+  p{margin:10px 0}
+  .dim{color:var(--dim)}
+  code{font-family:"JetBrains Mono",Consolas,monospace;background:var(--panel2);padding:2px 6px;border-radius:3px;font-size:13px;color:var(--accent)}
+  pre{
+    background:var(--code);border:1px solid var(--line);border-radius:8px;padding:16px;
+    overflow-x:auto;margin:14px 0;font-family:"JetBrains Mono",Consolas,monospace;font-size:13px;line-height:1.6;
+  }
+  pre code{background:none;padding:0;color:#c9d1d9}
+  pre .kw{color:#ff7b72} pre .cm{color:#8b949e;font-style:italic}
+  pre .str{color:#a5d6ff} pre .num{color:#79c0ff}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+  th{background:var(--panel2);color:var(--accent);font-weight:600}
+  tr:nth-child(even) td{background:rgba(36,45,56,.4)}
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:18px 0;
+  }
+  .bad{border-left:4px solid var(--bad)}
+  .good{border-left:4px solid var(--good)}
+  .warn{border-left:4px solid var(--warn)}
+  .label{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:4px;margin-bottom:8px}
+  .label.bad{background:rgba(255,107,107,.15);color:var(--bad)}
+  .label.good{background:rgba(126,231,135,.15);color:var(--good)}
+  .label.tip{background:rgba(255,180,84,.15);color:var(--warn)}
+  .think{
+    background:var(--panel2);border-radius:8px;padding:16px 20px;margin:16px 0;
+  }
+  .think h4{color:var(--warn);margin-top:0}
+  .think ol{margin:8px 0 0 20px}
+  .think li{margin:6px 0}
+  .think .hint{color:var(--dim);font-size:13px;margin-top:4px;font-style:italic}
+
+  /* 扩展条目 */
+  .item{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 22px;margin:16px 0;border-left:4px solid var(--accent)}
+  /* 层色：每层只在此处定义一次，改一层色只改一处 */
+  .item.l1{border-left-color:var(--c01)}
+  .item.l2{border-left-color:var(--c02)}
+  .item.l3{border-left-color:var(--c03)}
+  .item.l4{border-left-color:var(--c04)}
+  .item.flow{border-left-color:var(--c05)}
+  .item.mem{border-left-color:var(--accent)}
+  .item h3{display:flex;align-items:baseline;gap:10px;margin-top:0}
+  .item h3 .num{font-size:12px;color:var(--dim);font-family:monospace}
+  .badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:3px;font-weight:700;font-family:monospace}
+  .badge.L1{background:rgba(90,209,255,.15);color:var(--c01)}
+  .badge.L2{background:rgba(126,231,135,.15);color:var(--c02)}
+  .badge.L3{background:rgba(255,180,84,.15);color:var(--c03)}
+  .badge.L4{background:rgba(255,126,182,.15);color:var(--c04)}
+  .badge.FLOW{background:rgba(199,146,234,.15);color:var(--c05)}
+  .badge.MEM{background:rgba(255,180,84,.15);color:var(--c03)}
+  .why{color:var(--warn);font-weight:600;margin:6px 0 2px}
+  .how{color:var(--accent2);font-weight:600;margin:8px 0 2px}
+  .land{color:var(--dim);font-size:13px;margin-top:6px}
+  .land code{color:var(--accent2)}
+
+  /* ===== 学习路径树 ===== */
+  .tree-wrap{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:30px;margin:30px 0;overflow-x:auto}
+  .tree{font-family:monospace;font-size:14px;line-height:2;min-width:560px}
+  .tree .root{color:var(--warn);font-weight:700;font-size:16px;margin-bottom:8px}
+  .tree ul{list-style:none;padding-left:28px;position:relative}
+  .tree li{position:relative;padding-left:18px}
+  .tree li::before{content:"";position:absolute;left:-12px;top:0;border-left:1px solid var(--line);height:100%}
+  .tree li::after{content:"";position:absolute;left:-12px;top:14px;border-bottom:1px solid var(--line);width:12px}
+  .tree li:last-child::before{height:14px}
+  .tree .node{padding:2px 10px;border-radius:4px;display:inline-block}
+  .tree .n01{background:rgba(90,209,255,.15);color:var(--c01)}
+  .tree .n02{background:rgba(126,231,135,.15);color:var(--c02)}
+  .tree .n03{background:rgba(255,180,84,.15);color:var(--c03)}
+  .tree .n04{background:rgba(255,126,182,.15);color:var(--c04)}
+  .tree .n05{background:rgba(199,146,234,.15);color:var(--c05)}
+  .tree .nmore{background:rgba(126,231,135,.12);color:var(--accent2);border:1px dashed var(--accent2)}
+  .tree .meta{color:var(--dim);font-size:12px}
+  .tree .arrow{color:var(--accent)}
+
+  /* 章节导航 */
+  .toc{
+    position:sticky;top:0;background:var(--bg);z-index:10;padding:12px 0;
+    border-bottom:1px solid var(--line);margin:0 -24px 30px;
+    display:flex;flex-direction:column;gap:8px;align-items:center;
+  }
+  .toc-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .toc a{
+    color:var(--dim);text-decoration:none;font-size:13px;padding:4px 12px;border-radius:4px;
+    border:1px solid var(--line);transition:.2s;font-family:monospace;
+  }
+  .toc a:hover{color:var(--ink);border-color:var(--accent)}
+  .toc .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+  .toc .sep{color:var(--line);padding:0 2px;align-self:center}
+  .quote{border-left:3px solid var(--accent2);padding:8px 16px;color:var(--dim);font-style:italic;margin:14px 0}
+  footer{text-align:center;color:var(--dim);font-size:12px;margin-top:60px;border-top:1px solid var(--line);padding-top:24px}
+  .checklist{list-style:none}
+  .checklist li{padding:6px 0 6px 28px;position:relative}
+  .checklist li::before{content:"☐";position:absolute;left:0;color:var(--accent)}
+  hr{border:none;border-top:1px dashed var(--line);margin:36px 0}
+  .part-label{
+    text-align:center;font-size:12px;letter-spacing:6px;color:var(--dim);
+    margin:60px 0 -20px;text-transform:uppercase;
+  }
+  .part-label.first{margin-top:10px}
+  .layer-intro{
+    background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 20px;margin:20px 0;
+    font-size:14px;
+  }
+  .layer-intro b{color:var(--accent)}
+  .lever-bar{
+    display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px;
+  }
+  .lever-bar .bar{height:6px;border-radius:3px}
+
+  /* ===== 打印友好：白底黑字、代码浅底、隐藏交互 chrome ===== */
+  @media print{
+    html{scroll-padding-top:0}
+    body{background:#fff!important;color:#111!important;max-width:none;padding:0 12px;font-size:11px;line-height:1.5}
+    header{background:none!important;border-bottom:2px solid #333;margin:0 0 16px;padding:18px 0}
+    header h1,header .sub,header .lead{color:#111!important}
+    header .lead b,header h1 span{color:#000!important}
+    h2,h3,h4{color:#111!important}
+    h2{border-bottom:2px solid #555}
+    .dim,.land,.why,.how{color:#333!important}
+    code{background:#f4f4f4!important;color:#b00!important}
+    pre{background:#f6f8fa!important;border:1px solid #ccc!important;color:#1f2328!important;break-inside:avoid}
+    pre code{color:#1f2328!important}
+    pre .kw{color:#cf222e!important} pre .cm{color:#6e7781!important}
+    pre .str{color:#0a3069!important} pre .num{color:#0550ae!important}
+    table{font-size:10px}
+    th{background:#eee!important;color:#111!important}
+    tr:nth-child(even) td{background:#fafafa!important}
+    .badge{border:1px solid #888!important;background:#fff!important;color:#333!important}
+    .card,.quote,.think,.item{background:#fff!important;border:1px solid #ccc!important;break-inside:avoid}
+    .quote{border-left:3px solid #888!important}
+    .item{border-left:3px solid #888!important}
+    .hint{background:#f4f4f4!important;color:#333!important;border:1px solid #ddd!important}
+    a{color:#0550ae!important;text-decoration:none}
+    /* 隐藏只在屏幕交互时有用的元素 */
+    nav,.tree-wrap button,.noprint{display:none!important}
+    h2,h3{page-break-after:avoid}
+    .item,.card{page-break-inside:avoid}
+  }
+
+  /* ===== 移动端响应式：窄屏防表格/代码块撑破 ===== */
+  @media screen and (max-width:768px){
+    body{padding:0 12px 80px;font-size:14px}
+    header{padding:30px 0 22px;margin:0 -12px 24px}
+    header h1{font-size:22px}
+    h2{font-size:20px;margin:36px 0 16px}
+    h3{font-size:16px}
+    .item{padding:14px 14px;margin:12px 0}
+    .card{padding:14px 16px}
+    pre{font-size:11px;padding:12px}
+    code{font-size:12px}
+    /* 表格缩字号 + 允许横向滚动，不撑破视口 */
+    table{font-size:11px;display:block;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+    th,td{padding:6px 8px}
+    /* 前置知识/学习目标两列网格 → 单列 */
+    .obj-grid{grid-template-columns:1fr!important}
+    /* 学习路径树缩进收敛 */
+    .tree{font-size:12px}
+    .tree ul{padding-left:16px}
+    .lever-bar{font-size:12px;gap:6px}
+  }</style>
+</head>
+<body>
+<header role="banner">
+  <h1>低功耗数字芯片设计 · <span>学习手册</span></h1>
+  <div class="sub">L1 系统架构 → L2 RTL/微架构 → L3 门级/物理 → L4 工艺/器件 → Flow 管理流程</div>
+  <div class="formula">P<sub>dyn</sub> = α·C·V²·f &nbsp;&nbsp;|&nbsp;&nbsp; P<sub>stat</sub> = V·I<sub>leak</sub></div>
+  <div class="lead">
+    <p class="intro"><b>核心视角：抽象层级决定节能杠杆。</b>层级越高、杠杆越大，但越远离具体实现；层级越低、越接近物理极限，但优化空间越窄。</p>
+    <p>本手册沿<b>四个抽象层级 + 一条管理流程</b>展开：</p>
+    <ol>
+      <li><b>L1 系统架构级</b>（最大杠杆）— 电源域、DVFS/AVFS、时钟架构、数据通路/存储架构选择</li>
+      <li><b>L2 RTL/微架构级</b>（主要战场）— 时钟门控、操作数隔离、FSM编码、总线/握手防翻、复位树</li>
+      <li><b>L3 门级/物理级</b>（实现落点）— PG单元、多Vt、ICG物理实现、SRAM保持态、tie cell</li>
+      <li><b>L4 工艺/器件级</b>（物理极限）— 漏电机理、Vt指数、近阈值计算、SOI/FinFET、Dennard失效</li>
+      <li><b>Flow 管理流程</b>（闭环签核）— 预算→综合→门级仿真→PTPX→IR-Drop→漏电签核</li>
+    </ol>
+  </div>
+</header><nav class="toc" aria-label="手册目录导航">
+  <div class="toc-row">
+    <a href="#l1"><span class="dot" style="background:var(--c01)"></span>L1 系统架构</a>
+    <a href="#l2"><span class="dot" style="background:var(--c02)"></span>L2 RTL/微架构</a>
+    <a href="#l3"><span class="dot" style="background:var(--c03)"></span>L3 门级/物理</a>
+    <a href="#l4"><span class="dot" style="background:var(--c04)"></span>L4 工艺/器件</a>
+    <a href="#flow"><span class="dot" style="background:var(--c05)"></span>Flow 流程</a>
+  </div>
+  <div class="toc-row">
+    <a href="#ov"><span class="dot" style="background:#ffb454"></span>原理全景</a>
+    <a href="#path"><span class="dot" style="background:#ffb454"></span>路径树</a>
+    <span class="sep">|</span>
+    <a href="#sram"><span class="dot" style="background:var(--accent)"></span>存储器专章</a>
+    <a href="#case"><span class="dot" style="background:var(--warn)"></span>端到端案例</a>
+    <a href="#sum"><span class="dot" style="background:var(--accent2)"></span>全谱速查</a>
+  </div>
+</nav><main role="main"><div class="part-label first">— 原理全景 —</div>
+<section id="ov">
+<h2><span class="tag" style="background:var(--warn)">OVERVIEW</span>功耗原理与抽象层级</h2>
+
+<p>芯片总功耗 = <b>动态功耗 + 静态功耗</b>。两者来源、可控性、工艺占比都不同：</p>
+
+<table>
+<tr><th>维度</th><th>动态功耗 P<sub>dyn</sub></th><th>静态功耗 P<sub>stat</sub></th></tr>
+<tr><td>公式</td><td>α·C·V²·f</td><td>V·I<sub>leak</sub></td></tr>
+<tr><td>来源</td><td>时钟翻转、信号开关、充放电电容</td><td>晶体管关断漏电流（亚阈值+栅隧穿+结BTBT）</td></tr>
+<tr><td>需"翻转"?</td><td>是——不翻不耗</td><td>否——<b>只要上电就漏</b></td></tr>
+<tr><td>RTL 可控?</td><td>能（α、f）；C/V 间接</td><td>基本不能——靠<b>电源门控</b>、库单元、工艺</td></tr>
+<tr><td>主要手段</td><td>门控时钟、操作数隔离、总线低翻转、分频</td><td>电源门控(PG)、多Vt、体偏置、SRAM保持态</td></tr>
+<tr><td>主导工艺</td><td>老工艺(≥28nm)</td><td>先进工艺(≤28nm)，栅漏随工艺激增</td></tr>
+</table>
+
+<h3>抽象层级决定杠杆</h3>
+<p>节能手段按抽象层级分布，<b>越靠近系统级杠杆越大、越靠近物理级越受限于工艺</b>：</p>
+
+<table>
+<tr><th>层级</th><th>典型手段</th><th>控制量</th><th>典型收益</th><th>工程代价</th></tr>
+<tr><td style="color:var(--c01);font-weight:700">L1 系统架构</td><td>DVFS、电源域PG架构、存储层次选择、并行度vs电压权衡</td><td>V, f, I<sub>leak</sub></td><td>2×–10×</td><td>架构重构、软硬件协同</td></tr>
+<tr><td style="color:var(--c02);font-weight:700">L2 RTL/微架构</td><td>ICG门控、操作数隔离、FSM gray、总线低翻转、复位树</td><td>α, f</td><td>30%–60%</td><td>RTL改写、编码约束</td></tr>
+<tr><td style="color:var(--c03);font-weight:700">L3 门级/物理</td><td>多Vt混合、ICG库单元、isolation/retention cell、SRAM保持态</td><td>I<sub>leak</sub>, C</td><td>20%–40%</td><td>库依赖、UPF/后端</td></tr>
+<tr><td style="color:var(--c04);font-weight:700">L4 工艺/器件</td><td>体偏置(FD-SOI)、近阈值计算、FinFET选择</td><td>I<sub>leak</sub>, V<sub>t</sub></td><td>工艺决定</td><td>工艺选型、不可逆</td></tr>
+</table>
+<p class="dim" style="margin:8px 0 0"><b>收益数字边界</b>：表中收益是<b>该层手段相对其作用对象的典型区间</b>，非整片绝对值——L1 的"2×–10×"是架构重构相对原方案的功耗比（依赖场景，极端可更高）；L2 的"30%–60%"是时钟门控/隔离相对<b>时钟树或目标模块动态功耗</b>的削减（对应整片动态约 10%~30%，非整片 60%）；L3 的"20%–40%"是多 Vt/PG 相对<b>漏电</b>的削减（漏电占比小则整片收益小）。实际收益必须以门级 PTPX 报告为准（F.2），<b>脱离场景引用这些数字就是误导</b>。</p>
+
+<div class="card warn">
+<span class="label tip">RTL 工程师的主战场是 L2</span>
+<p style="margin:0">L1 需系统/架构师参与，L3/L4 多属后端/工艺。L2 是<b>RTL 编码能直接控制的最高杠杆层</b>——ICG 一趟综合就能砍时钟树功耗的 30%+（对应整片动态功耗 10%~30%），操作数隔离几乎零代价。本手册以 L2 为重点，但不限于 L2。</p>
+</div>
+
+<div class="card good">
+<span class="label good">元命题 · 贯穿全手册的 PPA 权衡框架</span>
+<p style="margin:0 0 10px">低功耗优化几乎都<b>牺牲 P（性能）或 A（面积）或两者</b>，没有"白省"。判断每项优化值不值，先问它搭进了什么：</p>
+<table style="margin:0">
+<tr><th>手段</th><th>牺牲性能?</th><th>牺牲面积?</th><th>本质</th></tr>
+<tr><td>ICG 时钟门控</td><td>0（多 1 拍 EN 延迟可忽略）</td><td>微量（门控单元）</td><td>近乎白省 → 所以排第一</td></tr>
+<tr><td>操作数隔离</td><td>0</td><td>微量（锁存/钳位）</td><td>近乎白省</td></tr>
+<tr><td>串行化 / 资源共享</td><td>✓ 吞吐降</td><td>省（单元更小）</td><td>用速度换面积+漏电</td></tr>
+<tr><td>并行复制</td><td>0（吞吐升）</td><td>✗ ×N</td><td>用面积换允许大幅降压，V² 收益压过面积代价</td></tr>
+<tr><td>retention 影子寄存器</td><td>0</td><td>✗（影子 latch）</td><td>用面积换唤醒快（免重新初始化）</td></tr>
+<tr><td>DVFS</td><td>瞬时空转（调压等待）</td><td>0</td><td>用瞬时性能换长期 V² 收益</td></tr>
+<tr><td>电源门控</td><td>唤醒延迟（μs~ms）</td><td>✗（开关+隔离+保持单元）</td><td>用唤醒代价+面积换漏电归零</td></tr>
+</table>
+<p style="margin:10px 0 0"><b>决策原则</b>：每项优化问三个问题——① 省多少功耗？② 搭多少面积/性能/唤醒代价？③ 这个比例值不值？"省的 &gt; 该项引入的开销"才做，否则就是 L2.11 的过度优化。</p>
+</div>
+
+<div class="card bad">
+<span class="label bad">适用边界 · 本手册以 ASIC 流片为背景</span>
+<p style="margin:0 0 8px">标题虽是"数字芯片设计"，但全文假设 ASIC 流片流程（UPF、DC、PTPX、Redhawk、std cell、CKLNQ 库单元）。<b>FPGA 仅部分适用</b>，照搬 ASIC 手段会一头雾水——FPGA 的低功耗边界不同：</p>
+<table style="margin:0">
+<tr><th>手段</th><th>ASIC</th><th>FPGA</th></tr>
+<tr><td>ICG 库单元</td><td>CKLNQ/CKGTE 库单元（L3.2）</td><td>无库 ICG，用 <b>BUFGCE</b>（时钟缓冲器使能）等价实现时钟门控</td></tr>
+<tr><td>电源门控 PG</td><td>header/footer switch 切域电源（L1.3/L3.1）</td><td><b>不支持</b>——FPGA 块固定供电，无法物理断电，只能靠时钟门控"逻辑关停"</td></tr>
+<tr><td>多 Vt / 体偏置</td><td>HVT/LVT 混合、RBB/FBB（L3.3/L3.4）</td><td><b>不适用</b>——FPGA 晶体管 Vt 固定，无库选择</td></tr>
+<tr><td>近阈值 / retention</td><td>V_ret 降压保持、近阈值计算（L3.5/L4.3）</td><td><b>不适用</b>——FPGA 供电电压固定</td></tr>
+<tr><td>主要可用手段</td><td>—</td><td>时钟使能（BUFGCE）、DVFS（部分 FPGA 支持）、布局布线降翻转、门控未用逻辑、串行化/资源共享</td></tr>
+</table>
+<p style="margin:8px 0 0"><b>FPGA 工程师可重点看 L1（DVFS/时钟架构）、L2（门控/隔离/FSM/总线低翻转）、Flow（功耗测量）</b>；L3/L4 的库单元/工艺部分跳过或仅作原理理解。</p>
+</div>
+</section>
+
+<hr><section id="path">
+<h2><span class="tag" style="background:var(--accent2)">MAP</span>学习路径树（4 层级 + 1 流程）</h2>
+<div class="dim" style="margin-bottom:10px">建议自上而下学习：先理解 L1 系统级最大杠杆，再到 L2 RTL 主战场练硬功，L3/L4 建立物理直觉，最后用 Flow 闭环签核收尾。</div>
+
+<div class="card" style="margin:12px 0 18px">
+<div class="obj-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+<div>
+<h4 style="margin-top:0">前置知识</h4>
+<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.7">
+  <li><b>数字逻辑 + Verilog/SV</b>：寄存器/组合/FSM/时序（L2/L3 代码的前提）</li>
+  <li><b>STA 基础</b>：建立/保持、关键路径（理解 DVFS 时序余量、ICG 去毛刺）</li>
+  <li><b>半导体器件（L4）</b>：MOS IV、亚阈值/漏电概念（L4 会自洽讲清）</li>
+  <li><b>综合/后端流程概念</b>：网表、SDF、UPF（Flow 章会带）</li>
+</ul>
+</div>
+<div>
+<h4 style="margin-top:0">学习目标与时间估算</h4>
+<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.7">
+  <li><b>L1</b>（4–6h）：能做电压域/DVFS/PG 架构决策，写 DVFS 切换 FSM、glitch-free mux</li>
+  <li><b>L2</b>（6–8h）：能识别网表时钟门控机会，写出综合就绪的 ICG/操作数隔离 RTL</li>
+  <li><b>L3</b>（3–5h）：看懂 UPF 意图、PG 单元实现、DFT 冲突点</li>
+  <li><b>L4</b>（2–3h）：建立漏电/工艺直觉，能跟后端/器件工程师对话</li>
+  <li><b>Flow</b>（3–4h）：跑通 RTL→门级功耗估算与签核闭环</li>
+</ul>
+</div>
+</div>
+<p class="dim" style="margin:10px 0 0;font-size:12px"><b>交叉引用约定</b>：文中"见 L3.1"是可点击的交叉引用（跳到具体条目）。首遍建议自上而下通读，遇到指向后续章节的引用先放过、二遍深查——每个引用点都在上下文给了足够提示，不会被"扔进没读过的章节"。</p>
+</div>
+<div class="tree-wrap">
+<div class="tree">
+<div class="root">🎯 低功耗数字芯片设计 · 抽象层级路径</div>
+<ul>
+  <li><span class="node n01">L1 系统架构级</span> <span class="meta">— 最大杠杆，V² 平方关系</span>
+    <ul>
+      <li>DVFS/AVFS：OPP 工作点、先降频后降压、硬件监测闭环、droop/load-line/PMIC/PLL lock/flush 协议</li>
+      <li>多电压域与电压岛：慢块低压/快块高压、always-on 最小化、跨域 level shifter</li>
+      <li>电源域/PG 架构：header/footer switch、always-on域划分、掉电层次、分段唤醒削涌流</li>
+      <li>时钟架构：glitch-free mux、分频策略、多时钟域规划</li>
+      <li>数据通路架构：并行度↔电压权衡、算符复制 vs 资源共享</li>
+      <li>存储架构：banking、scratchpad vs cache、retention策略（详见 <a style="color:var(--accent)" href="#sram">存储器专章</a>）</li>
+      <li>睡眠分层：浅睡(门控时钟)→深睡(电源门控)→关电</li>
+      <li>软硬件协同：异构多核(big.LITTLE)、OS 调度器(cpufreq/EAS/idle)、主动进 sleep</li>
+    </ul>
+  </li>
+  <li><span class="node n02">L2 RTL/微架构级</span> <span class="meta">— RTL 工程师主战场，支配 α 和 f</span>
+    <ul>
+      <li><b>时钟门控 ICG</b> — 最大单点杠杆（时钟树占动态 30~50%）<span class="arrow">→</span> enable 打一拍 + 手动例化 CKLNQ</li>
+      <li>操作数隔离 — enable=0 时锁存输入，掐灭无用翻转</li>
+      <li>FSM 编码 — gray + default 兜底，关掉 full_case/parallel_case</li>
+      <li>总线低翻转 — gray地址、Bus-Invert编码、零跳过</li>
+      <li>握手防翻 — valid 驱动数据保持 + WSTRB 字节屏蔽</li>
+      <li>毛刺抑制 — 长组合链插流水寄存器截断毛刺传播</li>
+      <li>复位树 — 异步复位+同步释放，RTS平衡扇出防 IR-Drop</li>
+      <li>资源共享 — 算符分时复用省面积/漏电（吞吐过剩时）</li>
+      <li>三态避免 + 条件屏蔽 — 片内禁三态、enable 屏蔽无用输入翻转</li>
+      <li>多电压域 level shifter — 跨电压域信号电平重建（实现见 L3）</li>
+      <li><b>过度优化代价</b> — ICG/串行化/PG/DVFS 各有收益拐点，越过即净亏</li>
+    </ul>
+  </li>
+  <li><span class="node n03">L3 门级/物理级</span> <span class="meta">— 物理实现落点，库单元+UPF</span>
+    <ul>
+      <li>PG 物理单元：header/footer switch、isolation cell、retention register、V<sub>vdd</sub></li>
+      <li>ICG 物理实现：CKLNQ/CKGTE 库单元、latch 负电平采样、dont_touch、minimum_bitwidth</li>
+      <li>多 Vt：HVT(省漏电)/SVT/LVT(快)混合，非关键路径换 HVT</li>
+      <li>体偏置 RBB/FBB：衬底偏压调 Vt（需工艺支持）</li>
+      <li>SRAM 物理模式：与通用 PG/retention 的机制差异 + 编译器/UPF 落点（一条龙见 MEM 专章）</li>
+      <li>tie cell + 未用输入接确定电平（防浮空直通漏电）</li>
+      <li><b>DFT 冲突</b>：ICG 接 TE、扫描链绕开断电域、retention 扫描旁路、test clock</li>
+      <li><b>UPF 实操</b>：create_power_domain/switch/set_isolation/set_level_shifter/set_retention/add_power_state + 最小双域 SoC 草稿</li>
+      <li><b>PG 接口约定</b>：iso_en/sleep_n/save_n/restore/nsh/pwrok/wake_ack 掉电/唤醒握手时序协议</li>
+    </ul>
+  </li>
+  <li><span class="node n04">L4 工艺/器件级</span> <span class="meta">— 物理极限，工艺选型决策</span>
+    <ul>
+      <li>漏电机理：亚阈值(I<sub>sub</sub>)、栅隧穿(I<sub>gate</sub>)、结BTBT(I<sub>j</sub>)、GIDL、DIBL</li>
+      <li>Vt 指数漏电：I<sub>off</sub>∝exp(−V<sub>th</sub>/nV<sub>T</sub>)，Vt↑100mV→漏电↓10×</li>
+      <li>近阈值/亚阈值计算：能量甜点（minimum energy point）</li>
+      <li>SOI/FD-SOI vs FinFET：体偏有效性差异</li>
+      <li>Dennard scaling 失效史：≤90nm Vt 不随尺寸等比降→漏电激增→迫使 PG/Multi-Vt</li>
+      <li>老化与工艺变异：NBTI/HCI 老化 + 漏电长尾 + Monte Carlo 统计漏电</li>
+    </ul>
+  </li>
+  <li><span class="node n05">Flow 功耗管理流程</span> <span class="meta">— 从预算到签核的闭环</span>
+    <ul>
+      <li>功耗预算：spec→RTL→synth→gate 四阶段精度递进（RTL 用 SAIF + PowerArtist/Joules）</li>
+      <li>门级仿真签核：WORST/TYPICAL + SDF反标 + VCD/FSDB + PTPX</li>
+      <li><b>测量方法论</b>：平均/瞬时/峰值语义、时间窗、翻转率提取</li>
+      <li>IR-Drop 签核：复位 di/dt、PG 唤醒涌流、Redhawk/Voltus</li>
+      <li>漏电签核：MCMM multi-corner、高温高漏角、report_leakage</li>
+      <li>PA 交接清单：用例名/波形格式/scope/SDF角/门控摘要/采样率</li>
+      <li>功耗调试 + ECO：层级分解定位热点 + 综合后补 ICG/换 Vt</li>
+      <li>硅后测量：实测 + 前/后硅模型校验闭环</li>
+    </ul>
+  </li>
+  <li><span class="node" style="background:var(--accent);color:#0d1117">MEM 存储器专章</span> <span class="meta">— 单芯片最大功耗户，策略+物理+编译器一条龙</span>
+    <ul>
+      <li>Memory gating：CS/CK 门控 + 地址隔离（idle 让存储器静止）</li>
+      <li>Retention SRAM：降压 V<sub>ret</sub> 保持数据</li>
+      <li>Bank power-down：不用的 bank 独立电源域掉电</li>
+      <li>读写屏蔽：字节写屏蔽 BWEM、写使能门控、避免读改写</li>
+      <li>编译器选项：单口/双口、低功耗/高密度、retention 视图选型</li>
+      <li>Register file vs SRAM：小容量 regfile，大容量 SRAM，按活动率取舍</li>
+    </ul>
+  </li>
+</ul>
+</div>
+</div>
+
+<div class="card warn">
+<span class="label tip">为什么按抽象层级组织</span>
+<p>传统教材按"技术分类"（门控、隔离、DVFS...）铺开，但工程上<b>不同层级的人看到的是不同的功耗问题</b>：架构师看电源域划分、RTL 工程师看 ICG 模板、后端工程师看多 Vt 分配。按层级组织让你在每层聚焦该层的可控变量和工具链，跨层时理解"上游决策如何约束下游"。</p>
+<p style="margin-top:8px">L2 是最大块——它是 RTL 工程师<b>能直接写代码、跑仿真、看综合报告验证</b>的完整闭环；L1 多靠架构决策，L3/L4 多靠后端/库/工艺，Flow 把各层效果量化签核。</p>
+</div>
+</section><div class="part-label">— L1 · 系统架构级 —</div>
+<section id="l1">
+<h2><span class="tag" style="background:var(--c01)">L1</span>系统架构级 · 最大杠杆</h2>
+<div class="layer-intro">
+<p><b>L1 控制的是 V 和 f——动态功耗公式里平方项和线性项。</b>这一层的决策（电源域怎么切、DVFS 工作点怎么设、存储层次怎么选）一旦定下来，L2 以下的优化只能在余量里微调。<b>架构选型的功耗差异可达 2×–10×。</b></p>
+<p style="margin-top:10px"><span class="label tip">认知校准</span> "架构决策"不等于"与 RTL 无关"——DVFS 切换 FSM（L1.1）、glitch-free clock mux（L1.4）、电源域唤醒时序（L1.3）、PG 控制器本身<b>都是 RTL 代码</b>。本层条目标出"RTL 落点"，按"我写什么代码"对号的工程师别误以为这些归架构师。</p>
+<div class="lever-bar"><span style="color:var(--dim)">杠杆强度</span><span class="bar" style="width:280px;background:var(--c01)"></span><span style="color:var(--c01);font-weight:700">极高</span></div>
+</div>
+
+<div class="item l1" id="l1-1">
+<h3><span class="num">L1.1</span>DVFS 动态电压频率调节 <span class="badge L1">L1</span></h3>
+<p class="why">为什么：</p>
+<p>负载轻时同时<b>降频 + 降压</b>：降频省动态（f↓），降压更狠（V²↓）+ 降漏电（V↓→I<sub>leak</sub>↓）。一举降两类功耗。</p>
+<p class="how">怎么做：</p>
+<ul>
+  <li>OS/固件按负载下发 (V, f) 工作点（OPP）。</li>
+  <li>硬件：PLL 调频 + LDO/PMIC 调压，时序在降压后仍满足（关键路径低压留余量）。</li>
+  <li>切换铁律：<b>降压时先降频后降压，升压时先升压后升频</b>——保证时序余量始终充足。</li>
+  <li>切换用 clock mux 无毛刺切频，电压稳定后再切。</li>
+</ul>
+<p>DVFS 切换 FSM：</p>
+<pre><code><span class="cm">// 工作点表 OPP: (电压档, 分频比) —— 软件按负载写 opp_req</span>
+<span class="cm">// 编码约定: 编码值越大 = 电压越低 (HIGH=00 最高压, LOW=10 最低压)</span>
+<span class="cm">// 故降压(去更高编码) opp_req &gt; opp_cur; 升压(去更低编码) opp_req &lt; opp_cur</span>
+<span class="kw">localparam</span> OPP_HIGH = <span class="num">2'b00</span>, OPP_MID = <span class="num">2'b01</span>, OPP_LOW = <span class="num">2'b10</span>;
+<span class="kw">reg</span> [1:0] opp_req, opp_cur; <span class="kw">reg</span> [2:0] dvfs_state;
+<span class="kw">reg</span> [3:0] pll_div; <span class="kw">reg</span> [2:0] pmic_v; <span class="kw">wire</span> v_stable;
+<span class="cm">// OPP 表查函数: 把工作点编码翻译成 PLL 分频比 / PMIC 电压档</span>
+<span class="kw">function</span> [3:0] div_of(<span class="kw">input</span> [1:0] opp);
+    <span class="kw">case</span> (opp)
+        OPP_HIGH: div_of = <span class="num">4'd1</span>;   <span class="cm">// 高压高频: 不分频</span>
+        OPP_MID:  div_of = <span class="num">4'd2</span>;
+        OPP_LOW:  div_of = <span class="num">4'd4</span>;   <span class="cm">// 低压低频: 4 分频</span>
+        <span class="kw">default</span>:  div_of = <span class="num">4'd1</span>;
+    <span class="kw">endcase</span>
+<span class="kw">endfunction</span>
+<span class="kw">function</span> [2:0] v_of(<span class="kw">input</span> [1:0] opp);
+    <span class="kw">case</span> (opp)
+        OPP_HIGH: v_of = <span class="num">3'b100</span>;  <span class="cm">// 最高压</span>
+        OPP_MID:  v_of = <span class="num">3'b011</span>;
+        OPP_LOW:  v_of = <span class="num">3'b010</span>;  <span class="cm">// 最低压</span>
+        <span class="kw">default</span>:  v_of = <span class="num">3'b100</span>;
+    <span class="kw">endcase</span>
+<span class="kw">endfunction</span>
+<span class="kw">always</span> @(<span class="kw">posedge</span> clk)
+<span class="kw">begin</span>
+    <span class="kw">case</span> (dvfs_state)
+        S_IDLE:
+        <span class="kw">begin</span>
+            <span class="kw">if</span> (opp_req != opp_cur)
+            <span class="kw">begin</span>
+                <span class="kw">if</span> (opp_req &gt; opp_cur)
+                    dvfs_state <= S_DOWN_F; <span class="cm">// 降压: 先降频 (opp_req 编码更大=更低压)</span>
+                <span class="kw">else</span>
+                    dvfs_state <= S_UP_V;   <span class="cm">// 升压: 先升压</span>
+            <span class="kw">end</span>
+        <span class="kw">end</span>
+        S_DOWN_F:
+        <span class="kw">begin</span>
+            pll_div <= div_of(opp_req);
+            dvfs_state <= S_DOWN_V;
+        <span class="kw">end</span>
+        S_DOWN_V:
+        <span class="kw">begin</span>
+            pmic_v <= v_of(opp_req);
+            <span class="kw">if</span> (v_stable)
+                dvfs_state <= S_DONE;
+        <span class="kw">end</span>
+        S_UP_V:
+        <span class="kw">begin</span>
+            pmic_v <= v_of(opp_req);
+            <span class="kw">if</span> (v_stable)
+                dvfs_state <= S_UP_F;
+        <span class="kw">end</span>
+        S_UP_F:
+        <span class="kw">begin</span>
+            pll_div <= div_of(opp_req);
+            dvfs_state <= S_DONE;
+        <span class="kw">end</span>
+        S_DONE:
+        <span class="kw">begin</span>
+            opp_cur <= opp_req;
+            dvfs_state <= S_IDLE;
+        <span class="kw">end</span>
+    <span class="kw">endcase</span>
+<span class="kw">end</span></code></pre>
+<p class="land">落点：DVFS 控制器 + 硬件 OPP 表 + 软件策略；多 V<sub>dd</sub> 域必备。</p>
+
+<h4>AVFS 自适应 DVFS（L1.1 进阶）</h4>
+<p>DVFS 的进阶：用<b>关键路径监测器/时延传感器</b>实时测实际硅片速度（受温度、工艺偏角影响），按实测余量调压，比 DVFS 的保守查表更激进省电。落点：硬件监测器 + 闭环控制。</p>
+
+<h4>DVFS 物理实现深化：五个工程硬约束</h4>
+<table>
+<tr><th>物理量</th><th>机理（一句带过）</th><th>典型量级</th><th>对 DVFS 控制器的约束 / RTL 落点</th></tr>
+<tr><td><b>电压 droop（压降）</b></td><td>负载电流瞬变 di/dt 在电源网络寄生电感上产生压降，使实际 V<sub>dd</sub> 瞬时低于设定值</td><td>大电流跳变时 droop 可达 5%–10% 额定电压，持续 ns~μs</td><td>DVFS 升频瞬间电流跃升会触发 droop→时序违例。<b>RTL 接口</b>：升频要"分级 ramp"而非一步到位；留 v_stable 等待窗口覆盖 droop 恢复时间</td></tr>
+<tr><td><b>Load-line（负载线）</b></td><td>电源网络有等效内阻，电流越大端电压越低——VRM 按负载线补偿（轻载高压、重载低压）</td><td>load-line slope ~mΩ 量级，重载比空载低几十 mV</td><td>意味着<b>满频满载时电压本就偏低</b>，关键路径余量要按"重载+droop"最差算，不是按标称 V<sub>dd</sub>。<b>RTL 接口</b>：OPP 表的电压要含 load-line margin</td></tr>
+<tr><td><b>PMIC 响应时间</b></td><td>片外 PMIC/LDO 调压有瞬态响应延迟，大压差跃变需 μs 级稳定</td><td>LDO 小步进 ~ns~μs；开关电源大压差 ~10μs；片上细调 faster</td><td>DVFS 切换不能假设电压瞬时到位。<b>RTL 接口</b>：等 <code>v_stable/pwrok</code> 握手（同 L3.9）再切频；大压差用多级中间 OPP 缓冲而非直跳</td></tr>
+<tr><td><b>PLL lock 时间</b></td><td>改分频比后 PLL 重新锁相，输出频率稳定前不能用</td><td>重锁 ~10–100μs；小分频调整 faster</td><td><b>RTL 协议</b>：切频必须等 <code>pll_locked</code> 置位才切 clock mux（L1.4 glitch-free）；锁相期间用旧时钟或门控，输出停顿要 flush 流水（见下）</td></tr>
+<tr><td><b>时延传感器放置</b></td><td>AVFS 用关键路径复制品（critical-path replica / ring oscillator）实测速度闭环调压</td><td>每域放若干个，覆盖工艺/温度偏角</td><td><b>RTL/架构落点</b>：传感器要放在<b>最差工艺角区域</b>（芯片角部偏慢）、贴近真实关键路径的复制品；数量不足会漏掉局部慢角→AVFS 过激降压出错。传感器输出进 AVFS 控制器闭环</td></tr>
+</table>
+
+<h4>切换 flush 协议（RTL 必须实现）</h4>
+<p>DVFS 切频/切压期间，时钟会停顿或抖动（PLL 重锁、clock mux 切换），<b>流水线在途指令必须先排空</b>，否则切频瞬间采样错位。这是 DVFS 控制器除调压调频外的第三项职责：</p>
+<pre><code><span class="cm">// DVFS 切换 flush 协议 (示意, 省时钟复位)</span>
+<span class="kw">case</span> (dvfs_state)
+    S_FLUSH:   <span class="kw">begin</span> dvfs_pause&lt;=<span class="num">1</span>; <span class="kw">if</span> (pipe_empty) dvfs_state&lt;=S_SWITCH; <span class="kw">end</span> <span class="cm">// 停喂新任务, 排空在途</span>
+    S_SWITCH:  <span class="kw">begin</span> pll_div&lt;=div_new; pmic_v&lt;=v_new;            <span class="cm">// 切频切压</span>
+                  <span class="kw">if</span> (pll_locked && v_stable) dvfs_state&lt;=S_RESUME; <span class="kw">end</span>
+    S_RESUME:  <span class="kw">begin</span> dvfs_pause&lt;=<span class="num">0</span>; dvfs_state&lt;=S_IDLE;           <span class="cm">// 恢复喂任务</span>
+<span class="kw">endcase</span>
+<span class="cm">// dvfs_pause 期间各级流水 ICG 关闭 (L2.1), 排空后无在途数据被切频截断</span></code></pre>
+<div class="quote">DVFS 切换三件事缺一不可：<b>flush 在途 → 切频切压并等 PLL/voltage 稳定 → 恢复</b>。漏 flush 是 DVFS 唤醒死机的头号 bug——切频那一拍正好采到半截流水数据。flush 与 L3.9 的 <code>nsh/sleep_ack</code> 握手同源，都是"切换前等对方就绪"。</div>
+
+<div class="think" role="region" aria-label="思考题与提示">
+<h4>思考题</h4>
+<ol>
+  <li>DVFS 切换有 μs 级电压稳定等待，负载若每 μs 抖动一次就切 OPP，还省电吗？
+    <div class="hint">不省——切换空转能耗 + 调压能耗超过降频收益（见 L2.11）。需加滞回/防抖，只在持续负载变化时切。</div>
+  </li>
+  <li>降压时为什么必须"先降频后降压"，反过来（先降压）会怎样？
+    <div class="hint">降压后关键路径变慢，若频率还没降，时序立即违例→功能错。先降频给低压留余量，再降压始终满足时序。</div>
+  </li>
+  <li>AVFS 比查表 DVFS 省，但时延传感器放少了会怎样？
+    <div class="hint">传感器覆盖不到最差工艺角（如芯片某角偏慢），AVFS 按乐观读数过激降压→慢角区域时序违例功能错。传感器要放足并落在最差角区域，覆盖工艺/温度偏角。</div>
+  </li>
+  <li>为什么 DVFS 切频必须先 flush 流水，而降频后电压还没降时不能恢复？
+    <div class="hint">切频瞬间时钟停顿/抖动会截断在途数据，flush 排空才无截断风险；电压未稳定就恢复，关键路径在 droop 下违例。必须 PLL_locked + v_stable 双握手才 S_RESUME。</div>
+  </li>
+  <li>load-line 使满载电压本就偏低，DVFS OPP 表该怎么设？
+    <div class="hint">OPP 电压要含 load-line margin——按"重载+droop"最差算关键路径余量，不是标称 V_dd。否则满频满载时 droop 叠加 load-line 压低使时序在边界违例。</div>
+  </li>
+</ol>
+</div>
+</div>
+
+<div class="item l1" id="l1-2">
+<h3><span class="num">L1.2</span>多电压域与电压岛划分 <span class="badge L1">L1</span></h3>
+<p class="dim" style="margin-bottom:8px"><b>层级边界</b>：本条是 L1 的"地基"——先决定<b>切几个电压域、各自什么电压</b>，DVFS（L1.1）、PG（L1.3）才有落脚点。level shifter 怎么实现见 <a style="color:var(--c02)"  href="#l2-10">L2.10</a>，域隔离/保持单元见 L3。</p>
+<p class="why">为什么：</p>
+<p>P<sub>dyn</sub> ∝ V²。若全芯片共用一个 V<sub>dd</sub>，每个模块都被迫迁就最快模块的电压，慢模块白白承受平方级高功耗。<b>按模块实际需要的速度分电压</b>——慢的外设低压、快的 CPU 高压——是 L1 层控 V 的最大单点杠杆，比 RTL 级任何技巧都省。这一步在架构/floorplan 阶段定，后期改不动。</p>
+<p class="how">怎么做：</p>
+<ul>
+  <li><b>电压岛（voltage island）</b>：一块物理连续的供电区域，整岛一个 V<sub>dd</sub>。岛边界对齐 floorplan 的 power grid，不可任意穿越——这是它与"逻辑电源域"的区别：电源域是逻辑概念，电压岛要求物理连续、独立电源网络与 pin。</li>
+  <li><b>三类域要分清</b>：① <b>always-on 域</b>（PMU/RTC/唤醒逻辑/retention 影子）常供电、最高优先级电源；② <b>可掉电域</b>（PG，见 L1.3）按需切断；③ <b>可调压域</b>（DVFS，见 L1.1）在线调 V/f。一个模块常同时是 DVFS 域 + PG 域——工作时调压、空闲时掉电。</li>
+  <li><b>跨域信号必须插 level shifter</b>：低压域驱动高压域要升压、反之要降压，<b>不同 V<sub>dd</sub> 的域不可直连</b>（直连轻则驱动不足/过冲，重则器件可靠性受损）。LS 是后端插的库单元，RTL 只需在跨域边界标注（见 L2.10）。</li>
+  <li><b>always-on 域要最小化</b>：常供电 = 常漏电。只放"必须常供电"的逻辑，把能掉电的尽量划出去。每扩大一份 always-on，静态功耗基线就抬高一截。</li>
+  <li><b>域数量有代价</b>：每多一个电压岛，多一组电源 pin、独立 power grid、以及若干 level shifter。切太细 → pin/grid/LS 开销超过分压省下的功耗；切太粗 → 丧失分压杠杆。典型 SoC 3~6 个电压岛。</li>
+</ul>
+<p class="land">RTL 落点：电压域划分是架构 + floorplan 决策；RTL 只在跨域边界标注（供后端插 LS/iso），实现靠 UPF <code>create_power_domain</code> + <code>set_level_shifter</code>（L3.8）+ 后端电源网络。</p>
+<div class="quote">口诀：<b>慢块低压、快块高压；always-on 最小化；跨域必插 LS；岛要物理连续。</b>这一步定错，后面 DVFS/PG 都是在错的地基上盖楼。</div>
+
+<div class="think" role="region" aria-label="思考题与提示">
+<h4>思考题</h4>
+<ol>
+  <li>电压岛切到十几个，分压收益却没线性增加，为什么？
+    <div class="hint">每岛一组电源 pin + 独立 power grid + 跨域 LS，岛越多这类固定开销越大；且 floorplan 上岛边界切割布线资源，面积/IR-Drop 反而恶化。收益拐点见 L2.11——过了拐点再细分岛是净亏。</div>
+  </li>
+  <li>为什么 always-on 域要尽量小，而不能图省事把"可能要唤醒的逻辑"都放进去？
+    <div class="hint">always-on 常供电 = 常漏电，是芯片静态功耗的基线。放进去的逻辑越多基线越高，PG 省下的漏电被 always-on 漏电吃掉。只放真正必须常供电的（PMU/唤醒/retention 影子/RTC），其余能掉电的划入可掉电域。</div>
+  </li>
+  <li>低压域（0.7V）的输出直连高压域（1.0V）输入不插 LS，会出什么问题？
+    <div class="hint">低压 0.7V 摆幅驱动高压域 PMOS 阈值不足→高电平驱动不出→接收端 PMOS/NMOS 同时弱导通形成直通电流（类似 level-shift 缺失的直通漏电）；长期还损伤器件可靠性。必须插 LS 把电平重建到目标域摆幅。</div>
+  </li>
+</ol>
+</div>
+</div>
+
+<div class="item l1" id="l1-3">
+<h3><span class="num">L1.3</span>电源域 PG 架构设计 <span class="badge L1">L1</span></h3>
+<p class="dim" style="margin-bottom:8px"><b>层级边界</b>：本条只讲<b>架构决策</b>——切几个域、何时掉电、唤醒策略、涌流削峰。开关/隔离/保持单元<b>怎么实现</b>见 <a style="color:var(--c03)"  href="#l3-1">L3.1</a>，不在此重复。</p>
+<p class="why">为什么：</p>
+<p>电源门控是最彻底的省电手段——直接切断模块电源，动态+静态同时归零。但域划分、开关插入、唤醒时序都需要在架构级规划。切得太粗粒度过大则进出代价高；切得太细则开关单元开销超省电收益。</p>
+<p class="how">怎么做：</p>
+<ul>
+  <li><b>域划分原则</b>：按功能独立性、空闲时长、唤醒延迟容忍度划分。独立外设单独域；CPU cluster 共享域。</li>
+  <li><b>Header Switch (PMOS)</b> 或 <b>Footer Switch (NMOS)</b>：控制虚拟 V<sub>vdd</sub>/V<sub>vss</sub>。Header 漏电略高但地完整；Footer 开关效率高但地浮空。</li>
+  <li><b>Always-On 域</b>：PG 控制器本身、唤醒逻辑、retention 影子寄存器必须常供电。</li>
+  <li><b>唤醒涌流</b>：大域上电瞬间电容充电电流极大，需分段依次唤醒（staggered wakeup）或加限流，否则 IR-Drop 可能让常电域复位。</li>
+</ul>
+<p>唤醒时序（staggered wakeup 削涌流尖峰）：</p>
+<pre><code><span class="cm">// 大域唤醒分段: 按 bank 分组依次拉 wake, 每组间隔 N 周期, 削平 di/dt 尖峰</span>
+<span class="kw">typedef enum</span> {IDLE, WAKE_BANK0, WAKE_BANK1, WAKE_DONE} wake_t;
+<span class="kw">wake_t</span> wake_state; <span class="kw">reg</span> [3:0] wake_cnt; <span class="kw">reg</span> sleep_bank0, sleep_bank1;
+<span class="kw">localparam</span> BANK_DLY = <span class="num">4'd5</span>;   <span class="cm">// 每 bank 间隔 5 拍</span>
+<span class="kw">always</span> @(<span class="kw">posedge</span> clk)
+<span class="kw">case</span> (wake_state)
+    IDLE:       <span class="kw">if</span> (wake_req) <span class="kw">begin</span> wake_state&lt;=WAKE_BANK0; wake_cnt&lt;=<span class="num">0</span>; <span class="kw">end</span>
+    WAKE_BANK0: <span class="kw">begin</span> sleep_bank0 &lt;= <span class="num">1'b0</span>;
+                <span class="kw">if</span> (wake_cnt == BANK_DLY) <span class="kw">begin</span> wake_state&lt;=WAKE_BANK1; wake_cnt&lt;=<span class="num">0</span>; <span class="kw">end</span>
+                <span class="kw">else</span> wake_cnt &lt;= wake_cnt + <span class="num">1'b1</span>; <span class="kw">end</span>   <span class="cm">// 计数器每拍自增, 到点才切 bank</span>
+    WAKE_BANK1: <span class="kw">begin</span> sleep_bank1 &lt;= <span class="num">1'b0</span>;
+                <span class="kw">if</span> (wake_cnt == BANK_DLY) <span class="kw">begin</span> wake_state&lt;=WAKE_DONE;  wake_cnt&lt;=<span class="num">0</span>; <span class="kw">end</span>
+                <span class="kw">else</span> wake_cnt &lt;= wake_cnt + <span class="num">1'b1</span>; <span class="kw">end</span>
+    WAKE_DONE:  ;   <span class="cm">// 唤醒完成, 等 PMU 撤 wake_req 回 IDLE</span>
+<span class="kw">endcase</span></code></pre>
+<p class="land">落点：UPF 定义 power domain + power switch + isolation + retention + level shifter；功耗意图文件驱动后端插入。</p>
+
+<div class="think" role="region" aria-label="思考题与提示">
+<h4>思考题</h4>
+<ol>
+  <li>一个空闲只持续几十 ns 的小模块，值得为它做电源门控吗？
+    <div class="hint">不值得——唤醒延迟 μs~ms 远超空闲时长，且域开销（开关+隔离+保持单元）可能超省下的漏电（见 L2.11）。短空闲只门控时钟（L1.7）。</div>
+  </li>
+  <li>大域唤醒为什么要 staggered（分段依次上电），不能一把全开？
+    <div class="hint">一把全开瞬间虚拟 V_vdd 电容充电涌流达安培级，di/dt 把常电域 V_dd 拉低→常电域复位。分段拉平电流尖峰。</div>
+  </li>
+</ol>
+</div>
+</div>
+
+<div class="item l1" id="l1-4">
+<h3><span class="num">L1.4</span>时钟架构：无毛刺切换与分频策略 <span class="badge L1">L1</span></h3>
+<p class="why">为什么：</p>
+<p>P<sub>dyn</sub> ∝ f。多模块不需要全速跑，分频/切频是 L1 层控 f 的核心手段。但直接切时钟源会产生毛刺（glitch）——窄脉冲既破坏时序又增大动态功耗。</p>
+<p class="how">怎么做：</p>
+<p>无毛刺时钟切换（glitch-free clock mux）——动态切频/分频的标配：</p>
+<pre><code><span class="cm">// 关键: 用目的时钟的下降沿同步 sel, 再用同源反馈关掉原时钟, 绝不让两时钟同时通</span>
+<span class="kw">reg</span> sel_clk0_r, sel_clk1_r;
+<span class="kw">wire</span> clk0_en = sel_clk0_r & ~sel_clk1_r;
+<span class="kw">wire</span> clk1_en = sel_clk1_r & ~sel_clk0_r;
+<span class="kw">always</span> @(<span class="kw">negedge</span> clk1 <span class="kw">or</span> <span class="kw">negedge</span> rst_n)
+<span class="kw">begin</span>
+    <span class="kw">if</span> (!rst_n)
+        sel_clk1_r <= <span class="num">0</span>;          <span class="cm">// 复位默认选 clk0, 故 sel_clk1_r=0</span>
+    <span class="kw">else</span>
+        sel_clk1_r <= sel & ~sel_clk0_r;   <span class="cm">// 本块只驱动 sel_clk1_r, 绝不碰 sel_clk0_r</span>
+<span class="kw">end</span>
+<span class="kw">always</span> @(<span class="kw">negedge</span> clk0 <span class="kw">or</span> <span class="kw">negedge</span> rst_n)
+<span class="kw">begin</span>
+    <span class="kw">if</span> (!rst_n)
+        sel_clk0_r <= <span class="num">1</span>;
+    <span class="kw">else</span>
+        sel_clk0_r <= ~sel & ~sel_clk1_r;  <span class="cm">// 用 clk1 块的反馈关掉自己, 保证不同时通</span>
+<span class="kw">end</span>
+<span class="kw">assign</span> clk_out = (clk0 & clk0_en) | (clk1 & clk1_en);</code></pre>
+<p class="land">RTL 落点：分频器时钟门控；切换时钟源必须用 glitch-free mux。多时钟域规划在 L1 定。</p>
+</div>
+
+<div class="item l1" id="l1-5">
+<h3><span class="num">L1.5</span>数据通路架构：并行度 vs 电压 <span class="badge L1">L1</span></h3>
+<p class="why">为什么：</p>
+<p>算符复制（N 个并行）提高吞吐但面积×N → 电容+漏电×N。资源共享（分时复用）省面积但降吞吐。架构级要权衡：宽电压下并行更优（低压高频困难），窄电压下资源共享更优。</p>
+<p class="how">怎么做：</p>
+<ul>
+  <li><b>吞吐过剩时共享</b>：两个不并发乘法共用一个 MULT，mux 选通输入（省一倍面积+漏电+翻转电容）。</li>
+  <li><b>串行化</b>：宽运算拆为多周期窄运算（如 32b×32b → 4 拍 8b×8b），单元更小翻转更少。</li>
+  <li><b>并行反例</b>：关键路径时序紧时复制算符降逻辑深度——这是速度换功耗的典型取舍。</li>
+</ul>
+<pre><code><span class="cm">// 两路不并发乘法分时复用一个 MULT —— 省面积+省漏电+省翻转电容</span>
+<span class="kw">wire</span> [15:0] mult_a = sel ? a2 : a1;
+<span class="kw">wire</span> [15:0] mult_b = sel ? b2 : b1;
+<span class="kw">wire</span> [31:0] mult_out = mult_a * mult_b;
+<span class="kw">assign</span> res1 = (!sel) ? mult_out : res1_r;
+<span class="kw">assign</span> res2 = ( sel) ? mult_out : res2_r;</code></pre>
+<p class="land">L1 决策：吞吐量需求决定并行度上限；电压档位决定最低频率；功耗预算决定复制 vs 共享。</p>
+
+<div class="think" role="region" aria-label="思考题与提示">
+<h4>思考题</h4>
+<ol>
+  <li>Chandrakasan 结论说"N 倍并行允许 N 倍降速、从而大幅降压更省能"——那为什么不能无限并行省到底？
+    <div class="hint">并行 ×N 面积/漏电也 ×N，且 N 大到一定程度 V_dd 降到近阈值区，延迟指数增长、漏电积分变长（L4.3），收益拐点后净亏（L2.11）。</div>
+  </li>
+  <li>32b×32b 拆成 4 拍 8b×8b 串行化，在标称电压和低压下省电效果一样吗？
+    <div class="hint">不一样。标称压下动态主导、串行化省电容收益明显；低压下运算拉长 N 倍使漏电积分变长，串行化收益骤减甚至反噬。</div>
+  </li>
+</ol>
+</div>
+</div>
+
+<div class="item l1" id="l1-6">
+<h3><span class="num">L1.6</span>存储架构：层次化与低功耗策略 <span class="badge L1">L1</span></h3>
+<p class="why">为什么：</p>
+<p>SRAM/Memory 往往是单芯片最大动态功耗来源（大电容+高活动率）。存储层次的选择（cache vs scratchpad、banking 粒度、retention 策略）是 L1 级决策。</p>
+<p class="how">怎么做：</p>
+<ul>
+  <li><b>分块 Banking</b>：大 SRAM 拆成多小块 bank，只激活被访问的那块，其余 bank 不翻（动态功耗 ∝ 激活 bank 数）。</li>
+  <li><b>Scratchpad vs Cache</b>：Scratchpad 无 tag 比较、无 LRU 更新，动态+静态均小于同容量 cache。确定性能用 scratchpad。</li>
+  <li><b>Retention 策略</b>：空闲时降 V<sub>dd</sub> 到 V<sub>ret</sub>（数据保持最低电压），字线驱动/读放关断。</li>
+  <li><b>选择性掉电</b>：不用的 bank 直接 power gate（L3 实现）。</li>
+</ul>
+<p class="land">L1 决策：存储容量/带宽需求 → 层次划分 → banking 粒度 → retention 策略（定"何时降 V_ret、哪些 bank 掉电"）；L3.5 负责物理实现模式（SRAM 编译器 low-power/sleep 视图）。<b>L1 定策略，L3.5 定实现</b>。</p>
+</div>
+
+<div class="item l1" id="l1-7">
+<h3><span class="num">L1.7</span>睡眠状态分层 <span class="badge L1">L1</span></h3>
+<p>体系结构层定义多级低功耗状态（类 ACPI）：</p>
+<table>
+<tr><th>状态</th><th>时钟</th><th>电源</th><th>动态</th><th>静态</th><th>唤醒延迟</th></tr>
+<tr><td>运行 Active</td><td>全开</td><td>全开</td><td>全</td><td>全</td><td>0</td></tr>
+<tr><td>浅睡 Clock-Gated</td><td>门控</td><td>保持</td><td>≈0</td><td>全</td><td>1–10 cycles</td></tr>
+<tr><td>深睡 Power-Gated</td><td>关</td><td>切断</td><td>0</td><td>≈0</td><td>μs–ms</td></tr>
+<tr><td>关电 Off</td><td>关</td><td>关</td><td>0</td><td>0</td><td>ms–s</td></tr>
+</table>
+<p>调度器按空闲时长选合适深度：<b>短空闲只门控时钟（唤醒快），长空闲才电源门控（唤醒慢但省漏电）</b>。唤醒代价 vs 省电收益的权衡是核心。</p>
+
+<div class="think" role="region" aria-label="思考题与提示">
+<h4>思考题</h4>
+<ol>
+  <li>空闲 100 ns 选浅睡、空闲 1 ms 选深睡——这个"分界点"由什么决定？
+    <div class="hint">由"深睡省下的漏电"与"唤醒能耗+唤醒延迟期间无法工作的代价"相等的 break-even 时间决定。短于该时间深睡净亏，长于才赚。</div>
+  </li>
+  <li>频繁在浅睡↔运行间切换，比一直运行但门控时钟，哪个更省？
+    <div class="hint">浅睡状态切换几乎零代价（门控使能），与"运行时门控"等价；真正有切换代价的是深睡/关电。浅睡可频繁进出。</div>
+  </li>
+</ol>
+</div>
+</div>
+
+<div class="item l1" id="l1-8">
+<h3><span class="num">L1.8</span>软硬件协同 <span class="badge L1">L1</span></h3>
+<p class="why">为什么：硬件提供的 DVFS/PG/睡眠状态只是"能力"，<b>什么时候用、用哪一档</b>由软件调度决定。硬件造了省电手段，软件不去主动调用就等于没有——低功耗是软硬件联合优化，单靠任一侧都做不省。</p>
+<p class="how">怎么做：</p>
+<ul>
+  <li><b>异构多核（big.LITTLE / DynamIQ）</b>：把大核（高性能高功耗）与小核（低性能超低功耗）集成同 die。重负载上大核一把算完进深睡，轻负载迁到小核常驻——<b>" race-to-sleep"</b>：快算完快睡觉，比全程低频跑更省。L1 架构要为大/小核独立电压域/频率域、核间迁移的 cache 一致性与状态保持预留接口。</li>
+  <li><b>功耗感知 OS 调度器</b>：Linux 的 <code>cpufreq</code>（按负载选 OPP，驱动 DVFS）、<code>EAS</code>（Energy Aware Scheduling，按能耗模型把任务放到最省电的核）、<code>idle governor / CPUIdle</code>（按预计空闲时长选浅睡/深睡/关电深度，见 L1.7）。<b>硬件要向软件暴露：可用 OPP 表、各睡眠状态延迟/能耗、温度/负载 telemetry</b>，调度器才能做对决策。</li>
+  <li><b>外设空闲软件主动进 sleep</b>：外设不用时软件写寄存器关时钟/进 retention，别等硬件超时——超时窗口的白翻耗电本可避免。</li>
+  <li><b>少集成无用 IP</b>：没用的 IP 在 RTL 就不加进来（面积=漏电，少集成 = 白省）。这是"不产生翻转就是最省"的最高级形式。</li>
+  <li><b>集中算力 + race-to-sleep</b>：大算力任务集中执行后立刻进深睡，比持续低负载跑更省——动态功耗 ∝ V²f，提频省时虽瞬时功耗高，但总能量（∫P dt）因时间大幅缩短而更低，再叠加深睡省漏电。</li>
+</ul>
+<p class="land">RTL 落点：为 OS 提供标准功耗接口（OPP 寄存器、睡眠状态寄存器、telemetry/传感器读出）；大/小核独立电源/时钟域 + 迁移时的状态保持；硬件 sleep 接口配合 CPUIdle/cpufreq 调用。这一层 RTL 写的是"被软件驱动的功耗控制接口"。</p>
+<div class="quote">race-to-sleep 是移动 SoC 省电的核心理念：<b>与其长时间低频跑，不如短时间高频跑完再深睡</b>。前提是硬件提供细粒度 DVFS + 快速唤醒 + 低漏电深睡态，软件调度器知道每档的能耗代价。</div>
+
+<div class="think" role="region" aria-label="思考题与提示">
+<h4>思考题</h4>
+<ol>
+  <li>race-to-sleep 在什么条件下反而不省电？
+    <div class="hint">任务太短/太碎——高频瞬态功耗 + 唤醒能耗 > 低频慢跑省下的；或深睡唤醒延迟 μs~ms 超过空闲时长（见 L1.7 break-even）。race-to-sleep 需要"任务足够集中 + 深睡够深够快"双前提。</div>
+  </li>
+  <li>OS 调度器要把任务放到最省电的核，硬件必须提供什么？
+    <div class="hint">每核每 OPP 的能耗模型（P=V²fCα + Ileak）、当前温度/负载 telemetry、各睡眠态延迟与能耗。EAS 凭这些算"放哪个核哪个频率总能耗最低"。硬件不暴露这些，调度器只能凭负载猜，常放错核。</div>
+  </li>
+</ol>
+</div>
+</div>
+</section>
+
+<hr><div class="part-label">— L2 · RTL/微架构级 —</div>
+<section id="l2">
+<h2><span class="tag" style="background:var(--c02)">L2</span>RTL/微架构级 · 工程师主战场</h2>
+<div class="layer-intro">
+<p><b>L2 控制的核心变量是 α（翻转率）和局部 f（门控时钟）。</b>这是 RTL 工程师能通过编码直接影响的最高杠杆层。L2 的手段有完整的<a style="color:var(--accent2)" href="#flow">Flow 签核闭环</a>——写 RTL → 综合 → 看报告验证。</p>
+<div class="lever-bar"><span style="color:var(--dim)">杠杆强度</span><span class="bar" style="width:200px;background:var(--c02)"></span><span style="color:var(--c02);font-weight:700">高</span></div>
+<p style="margin-top:8px">下面按"收益从大到小"排列，时钟门控排第一。</p>
+</div>
+
+<div class="item l2" id="l2-1">
+<h3><span class="num">L2.1</span>时钟门控 ICG <span class="badge L2">L2</span> · 最大单点杠杆</h3>
+<p class="why">为什么：时钟树功耗常占整片动态功耗 30%~50%。FF 输入用 Mux 挡住数据，时钟仍在每个沿翻转 FF → 只省数据翻转，没省时钟翻转。<b>ICG 直接在 enable=0 时掐掉时钟</b>，FF 完全不翻，省得最彻底。整片动态功耗典型节省 10%~30%，时钟树本身节省可达 30%+。</p>
+
+<p class="how">黄金编码模板（DC 可推断 ICG）：</p>
+<pre><code><span class="kw">always</span> @(<span class="kw">posedge</span> clk <span class="kw">or</span> <span class="kw">negedge</span> rst_n)
+<span class="kw">begin</span>
+    <span class="kw">if</span> (!rst_n)
+        q <= <span class="num">'0</span>;
+    <span class="kw">else if</span> (enable)
+        q <= d;   <span class="cm">// enable 必须是"干净信号"，直接作条件</span>
+<span class="kw">end</span></code></pre>
+
+<div class="card warn">
+<span class="label tip">注意 · 复杂 enable 不是"DC 拒绝推断 ICG"</span>
+<pre><code><span class="cm">// 复杂组合 enable: DC 仍能从中抽出 enable 推断 ICG</span>
+<span class="kw">else if</span> (cnt_eq_10 & flag_a & flag_b) q <= d;</code></pre>
+<p style="margin:6px 0 0">DC 会把 <code>cnt_eq_10 & flag_a & flag_b</code> 抽成独立 enable 逻辑喂给 ICG 的 EN，<b>本身能推断 ICG</b>。<code>report_clock_gating</code> 里的 bad_gating 指的是"门控会破坏功能或不满足 setup/hold 时序"的情况，不是"enable 复杂就拒绝"。但复杂组合 enable 直接喂 ICG 的 EN 有<b>毛刺风险</b>——见下。</p>
+</div>
+
+<div class="card good">
+<span class="label good">正解 · enable 打一拍成干净信号（去毛刺，非"为了推断"）</span>
+<pre><code><span class="kw">assign</span> enable = cnt_eq_10 & flag_a & flag_b;
+<span class="kw">always</span> @(<span class="kw">posedge</span> clk <span class="kw">or</span> <span class="kw">negedge</span> rst_n)
+<span class="kw">begin</span>
+    <span class="kw">if</span> (!rst_n)
+        enable_reg <= <span class="num">1'b0</span>;
+    <span class="kw">else</span>
+        enable_reg <= enable;   <span class="cm">// 打一拍：去毛刺 + 满足 ICG EN 的 setup/hold</span>
+<span class="kw">end</span>
+
+<span class="kw">always</span> @(<span class="kw">posedge</span> clk <span class="kw">or</span> <span class="kw">negedge</span> rst_n)
+<span class="kw">begin</span>
+    <span class="kw">if</span> (!rst_n)
+        q <= <span class="num">'0</span>;
+    <span class="kw">else if</span> (enable_reg)
+        q <= d;    <span class="cm">// enable_reg 已稳定, ICG EN 无毛刺</span>
+<span class="kw">end</span></code></pre>
+<p class="dim">黄金模板 <code>if(enable) q&lt;=d;</code> 本身就能推断 ICG；打一拍是为了<b>消除 EN 毛刺 + 满足 ICG setup/hold</b>，不是为了让 DC"肯推断"。代价：多 1 拍延迟，纳入时序预算。</p>
+</div>
+
+<h4>手动例化 ICG（硬核操作）</h4>
+<p>对关键大模块（SRAM 接口、CPU 核），建议直接例化工艺库 ICG 单元。RTL 手动例化后<b>必须设 <code>dont_touch</code></b>，防止综合优化时被拍平导致门控失效。库单元带 <b>TE（test enable）</b>引脚，扫描模式强制时钟全通——见 L3.7。</p>
+<pre><code><span class="cm">// 集成时钟门控行为模型 (latch-based, 负电平采样 EN) —— 流片换库单元</span>
+<span class="cm">// 带 TE: scan_en=1 强制透明 CKG=CK, DFT 扫描移位时钟全通 (L3.7)</span>
+<span class="kw">module</span> icg_cell (input CK, input EN, input scan_en, output CKG);
+`<span class="kw">ifdef</span> SYNTHESIS
+    <span class="cm">// CKLNQTE_1 u (.TE(scan_en), .CK(CK), .E(EN), .Q(CKG));  // TE 接 scan_en</span>
+`<span class="kw">else</span>
+    <span class="kw">reg</span> en_lat;
+    <span class="kw">always</span> @(*)
+    <span class="kw">begin</span>
+        <span class="kw">if</span> (!CK)
+            en_lat = EN;   <span class="cm">// CK 低时透明采样 EN</span>
+    <span class="kw">end</span>
+    <span class="cm">// TE 语义: scan_en=1 强制透明 CKG=CK (与 EN 无关); =0 走正常门控</span>
+    <span class="kw">assign</span> CKG = scan_en ? CK : (CK & en_lat);
+`<span class="kw">endif</span>
+<span class="kw">endmodule</span></code></pre>
+
+<h4>DC 综合脚本</h4>
+<pre><code>insert_clock_gating -global                          <span class="cm"># 自动 ICG 插入</span>
+set_clock_gating_style \                             <span class="cm"># 强制集成门控单元, 防毛刺时钟</span>
+    -positive_edge_logic integrated \
+    -negative_edge_logic integrated
+set_dont_touch [get_cells u_gated/u_icg]             <span class="cm"># 手动 ICG 防拍平</span>
+report_clock_gating                                  <span class="cm"># gated FF / total FF 覆盖率</span></code></pre>
+<p>看 <code>report_clock_gating</code>：good_gating 应出现 ICG cell（如 <code>CKLNQ*</code> / <code>CKGTE*</code>），bad_gating 只有 Mux。</p>
+
+<div class="card warn">
+<span class="label tip">手动 ICG 的两个坑</span>
+<ol style="margin:6px 0 0 20px">
+  <li><b>dont_touch</b>：不设则 DC 可能把门控逻辑拍平重构成 Mux，门控失效。</li>
+  <li><b>库单元替换</b>：行为级 latch 模型流片前必须换成 <code>CKLNQ</code>/<code>CKGTE</code>，否则 latch 时序不可控。</li>
+</ol>
+</div>
+
+<div class="think" role="region" aria-label="思考题与提示">
+<h4>思考题</h4>
+<ol>
+  <li>enable 打一拍是为了"让 DC 肯推断 ICG"吗？真正原因是什么？不打一拍会怎样？
+    <div class="hint">非也——黄金模板本身就能推断；打拍是为消除 EN 毛刺 + 满足 ICG setup/hold，否则 enable 组合逻辑的毛刺会在 CKG 上产生窄脉冲（glitch clock）。</div>
+  </li>
+  <li><code>set_clock_gating_style -minimum_bitwidth N</code> 是干嘛的？
+    <div class="hint">门控单元本身有面积/功耗开销，FF 位数太少时门控省下的不够抵消 ICG 开销，N 通常取 3~4。</div>
+  </li>
+</ol>
+</div>
+<p class="land">配套源码：<code>02_clock_gating/</code>（good_gating.v 黄金模板 / bad_gating.v 反例 / icg_cell.v 手动 ICG 带 TE / gated_reg.v 封装，<code>make 02</code> 可跑）。</p>
+
+<div class="card">
+<span class="label tip">延伸 · DETFF（双沿触发触发器）</span>
+<p style="margin:0">ICG 是"不翻时掐时钟"，DETFF 是"让时钟翻一半"：<b>双沿触发 FF 在上升、下降沿都采样</b>，相同数据吞吐下时钟频率减半 → 时钟 net 翻转率降一半 → 时钟树动态功耗近半。代价：DETFF 单元面积/漏电大于普通 DFF、且双沿采样对时钟占空比/抖动更敏感（STA 要查双边沿）。适用于<b>时钟树功耗占比高、且工艺库提供 DETFF 单元</b>的场景；ICG 仍是首选，DETFF 是时钟树重的补充手段。</p>
+</div>
+</div>
+
+<div class="item l2" id="l2-2">
+<h3><span class="num">L2.2</span>操作数隔离 Operand Isolation <span class="badge L2">L2</span></h3>
+<p class="why">为什么：RTL 中最容易被忽视的"功耗杀手"。模块使能无效时，数据通路仍在疯狂翻转→功耗白烧。</p>
+
+<table>
+<tr><th></th><th>bad_adder（反例）</th><th>good_adder（正解）</th></tr>
+<tr><td>en=0 时加法器输入</td><td>跟随 a/b 每拍翻</td><td><b>被锁存保持</b>，恒定不翻</td></tr>
+<tr><td>手法</td><td>无隔离</td><td><b>输入端锁存钳位</b></td></tr>
+<tr><td>动态功耗</td><td>高（α≈1）</td><td>en=0 期间 α≈0</td></tr>
+</table>
+
+<div class="card bad">
+<span class="label bad">反例</span>
+<pre><code><span class="cm">// en 无效时 a/b 仍每拍翻转，加法器全跟着翻 → 动态功耗白烧</span>
+<span class="kw">always</span> @(<span class="kw">posedge</span> clk <span class="kw">or</span> <span class="kw">negedge</span> rst_n)
+<span class="kw">begin</span>
+    <span class="kw">if</span> (!rst_n)
+        sum <= <span class="num">'0</span>;
+    <span class="kw">else</span>
+        sum <= a + b;   <span class="cm">// 无论 en 如何都算</span>
+<span class="kw">end</span></code></pre>
+</div>
+
+<div class="card good">
+<span class="label good">正解 · 输入锁存钳位</span>
+<pre><code><span class="cm">// 只在 en=1 时采样，en=0 时保持 → 加法器输入恒定不翻</span>
+<span class="kw">always</span> @(<span class="kw">posedge</span> clk <span class="kw">or</span> <span class="kw">negedge</span> rst_n)
+<span class="kw">begin</span>
+    <span class="kw">if</span> (!rst_n)
+    <span class="kw">begin</span>
+        a_reg <= <span class="num">'0</span>;
+        b_reg <= <span class="num">'0</span>;
+    <span class="kw">end</span>
+    <span class="kw">else if</span> (en)
+    <span class="kw">begin</span>
+        a_reg <= a;
+        b_reg <= b;
+    <span class="kw">end</span>
+    <span class="cm">// else: 保持 (operand isolation 核心)</span>
+<span class="kw">end</span>
+
+<span class="kw">assign</span> sum = a_reg + b_reg;</code></pre>
+</div>
+
+<p><b>输入钳位 vs 输出钳位</b>：<code>assign sum = en ? a+b : '0;</code> 让加法器输出被钳到常数，但加法器内部进位链节点仍可能翻转，<b>不如输入钳位彻底</b>。输入钳位是首选。</p>
+
+<p>DC 综合约束：</p>
+<pre><code>set_operand_isolation \
+    -on [get_cells u_adder] \
+    -isolation_type low_power \
+    -isolation_signal [get_ports en] \
+    -isolation_location input
+report_operand_isolation</code></pre>
+<p class="dim">若手动 RTL 已做了输入钳位，则无需再 set_operand_isolation，避免重复插入。</p>
+
+<div class="think" role="region" aria-label="思考题与提示">
+<h4>思考题</h4>
+<ol>
+  <li>输出 mux 钳位为什么不如输入钳位省电？
+    <div class="hint">输出钳到常数，但加法器内部进位链节点仍随 a/b 翻转；输入钳位让进位链输入恒定，内部也静止。</div>
+  </li>
+  <li>如果 a/b 本身来自上游被门控的寄存器，还需再做 operand isolation 吗？
+    <div class="hint">若上游 en=0 时寄存器输出已保持稳定，则隔离冗余；若上游仍翻（如总线直连），则必须做。</div>
+  </li>
+</ol>
+</div>
+<p class="land">配套源码：<code>01_operand_isolation/</code>（good_adder.v 输入钳位 / bad_adder.v 反例，<code>make 01</code> 可跑）。</p>
+</div>
+
+<div class="item l2" id="l2-3">
+<h3><span class="num">L2.3</span>FSM 编码与低功耗 <span class="badge L2">L2</span></h3>
+<p class="why">为什么：编码风格直接影响状态寄存器翻转率。FSM 的次态组合逻辑扇出广，每多翻 1 bit 都在驱动大片组合云翻转。</p>
+
+<table>
+<tr><th>编码</th><th>位宽(5态)</th><th>单次跳转翻转 bit</th><th>译码逻辑</th><th>低功耗?</th></tr>
+<tr><td>one-hot</td><td>5</td><td>多 (1→0,0→1 各一位)</td><td>最浅</td><td style="color:var(--bad)">✗ 翻转率高</td></tr>
+<tr><td>binary</td><td>3</td><td>1~2</td><td>中</td><td>△</td></tr>
+<tr><td><b>gray</b></td><td>3</td><td><b>相邻态 1 bit</b></td><td>中</td><td style="color:var(--good)"><b>✓ 首选</b></td></tr>
+</table>
+<p>低功耗目标明确时选 <b>gray</b>。one-hot 只在"在乎面积换速度、不在乎功耗"时用。</p>
+
+<div class="card good">
+<span class="label good">正解 · gray + default 兜底</span>
+<pre><code><span class="cm">// gray 序列: 相邻跳转路径差 1 bit</span>
+<span class="kw">localparam</span> [2:0]
+    S_IDLE=<span class="num">3'b000</span>, S_REQ=<span class="num">3'b001</span>, S_WAIT=<span class="num">3'b011</span>,
+    S_ACT =<span class="num">3'b010</span>, S_DONE=<span class="num">3'b110</span>;
+
+<span class="kw">always</span> @(*)
+<span class="kw">begin</span>
+    next = state;                       <span class="cm">// 默认自环, 安全兜底</span>
+    <span class="kw">case</span> (state)
+        S_IDLE: next = start ? S_REQ  : S_IDLE;
+        S_REQ:  next = ack   ? S_WAIT : S_REQ;
+        S_WAIT: next = S_ACT;
+        S_ACT:  next = S_DONE;
+        S_DONE: next = S_IDLE;
+        <span class="kw">default</span>: next = S_IDLE;         <span class="cm">// ← 兜底: 非法态回到 IDLE</span>
+    <span class="kw">endcase</span>
+<span class="kw">end</span></code></pre>
+</div>
+
+<h4>default 兜底为什么是低功耗问题</h4>
+<p>综合工具默认假设 FSM 走不到非法态（full_case），会删掉非法态处理。一旦亚稳态/毛刺把状态寄存器推进非法态：次态逻辑不定 → 驱动下游大片组合同时翻转 → <b>瞬时大规模动态翻转 + di/dt 风险</b>。<code>default: next = S_IDLE;</code> 拉回已知态。</p>
+
+<div class="card warn">
+<span class="label tip">警告</span>
+<p>滥用 <code>//synopsys full_case</code> / <code>parallel_case</code> 是经典坑——告诉工具"别管未列状态"，等于主动放弃 default 保护。低功耗工程里<b>不要写这两个指令</b>，用显式 default。</p>
+</div>
+
+<p>DC：<code>set_fsm_encoding -type gray [find / -hierarchy -design good_fsm]</code></p>
+
+<div class="think" role="region" aria-label="思考题与提示">
+<h4>思考题</h4>
+<ol>
+  <li>DONE(110)→IDLE(000) 翻 2 bit，能否重排让环路上所有跳转都 1 bit？
+    <div class="hint">不能。5 态环路不存在完美 gray 环（gray 环要求节点数为偶数），这是数学限制，工程上接受 1~2 bit 跳转。</div>
+  </li>
+  <li>为什么 binary 不如 gray 省电，尽管位宽相同？
+    <div class="hint">binary 相邻态可能翻多 bit，如 011→100 翻 3 bit；gray 保证相邻态只翻 1 bit。</div>
+  </li>
+</ol>
+</div>
+<p class="land">配套源码：<code>03_fsm_encoding/</code>（good_fsm.v gray+default / bad_fsm.v one-hot 无 default，<code>make 03</code> 可跑）。</p>
+</div>
+
+<div class="item l2" id="l2-4">
+<h3><span class="num">L2.4</span>总线低翻转编码 <span class="badge L2">L2</span></h3>
+<p class="why">为什么：总线/数据通路是芯片上电容最大的网络，每翻 1 bit 都在驱动长线负载。</p>
+<p class="how">怎么做：</p>
+<ul>
+  <li><b>格雷码地址</b>：地址总线用 gray 传递，连续访问每拍只翻 1 bit（DRAM 行地址、FIFO 指针的经典手法）。</li>
+  <li><b>总线反转编码 Bus-Invert</b>：当本拍数据与上拍 Hamming 距离 > N/2 时，传反码 + 1 bit 极性标志，把每拍翻转位数压到 ≤ N/2。</li>
+  <li><b>零跳过</b>：数据全 0 / 高位恒 0 时直接屏蔽高位总线驱动。</li>
+  <li><b>总线分段</b>：长总线插寄存器切片（register slice），减小单段电容。</li>
+</ul>
+<p>Gray 地址计数器（二进制→gray，连续递增每拍只翻 1 bit）：</p>
+<pre><code><span class="cm">// 二进制计数器内部翻转多, 但输出到总线的是 gray 码, 翻转位最少</span>
+<span class="kw">reg</span> [7:0] bin_cnt;
+<span class="kw">wire</span> [7:0] gray_addr = bin_cnt ^ (bin_cnt >> <span class="num">1</span>);
+<span class="kw">always</span> @(<span class="kw">posedge</span> clk <span class="kw">or</span> <span class="kw">negedge</span> rst_n)
+<span class="kw">begin</span>
+    <span class="kw">if</span> (!rst_n)
+        bin_cnt <= <span class="num">'0</span>;
+    <span class="kw">else if</span> (inc)
+        bin_cnt <= bin_cnt + <span class="num">1'b1</span>;
+<span class="kw">end</span>
+<span class="kw">assign</span> addr_bus = gray_addr;  <span class="cm">// 送长线, 每拍最多翻 1 bit</span></code></pre>
+<p>Bus-Invert（8 位总线，翻转位 > 4 时传反码）：</p>
+<pre><code><span class="cm">// 统计本拍与上拍汉明距离, > N/2 则取反传输, 翻转位压到 ≤ N/2</span>
+<span class="kw">reg</span> [7:0] data_prev; <span class="kw">reg</span> inv_flag;
+<span class="kw">wire</span> [7:0] xor_all = data_in ^ data_prev;
+<span class="kw">wire</span> [2:0] s_lo = xor_all[0]+xor_all[1]+xor_all[2]+xor_all[3];  <span class="cm">// 低 4 位汉明距 0~4</span>
+<span class="kw">wire</span> [2:0] s_hi = xor_all[4]+xor_all[5]+xor_all[6]+xor_all[7];  <span class="cm">// 高 4 位汉明距 0~4</span>
+<span class="kw">wire</span> [3:0] hamming = s_lo + s_hi;                                <span class="cm">// 总汉明距 0~8 (显式位宽树)</span>
+<span class="kw">always</span> @(<span class="kw">posedge</span> clk)
+<span class="kw">begin</span>
+    inv_flag <= (hamming > <span class="num">4</span>);
+    data_prev <= inv_flag ? ~data_in : data_in;
+<span class="kw">end</span>
+<span class="kw">assign</span> bus_data  = inv_flag ? ~data_in : data_in;
+<span class="kw">assign</span> bus_polar = inv_flag;</code></pre>
+<p class="land">RTL 落点：地址指针用 gray 计数器；门级 VCD 统计总线每 bit 翻转率，<code>report_power</code> 按 net 排序找翻转热点。</p>
+
+<div class="think" role="region" aria-label="思考题与提示">
+<h4>思考题</h4>
+<ol>
+  <li>地址总线连续递增，用二进制直传和用 gray 传，每拍翻转位差多少？
+    <div class="hint">二进制递增每拍平均翻 ~N/2 位（进位链），gray 码相邻态恒差 1 位。8 位地址总线每拍从 ~4 位降到 1 位，长线负载翻转省 ~75%。</div>
+  </li>
+  <li>Bus-Invert 在什么数据模式下收益最大，什么模式下白加开销？
+    <div class="hint">数据逐拍大幅变化、汉明距常 > N/2 时收益最大（压到 ≤N/2）。若数据本就稳定（距≈0）或完全随机（距≈N/2 概率对称），反转标志位白占带宽却省不了几拍——随机数据 Bus-Invert 几乎不赚。</div>
+  </li>
+  <li>为什么总线低翻转要靠门级 VCD 统计而不是 RTL 估算？
+    <div class="hint">RTL 没有真实线长/电容，工具用默认负载估不出总线翻转功耗。门级 VCD 有真实 net 翻转率 + 综合后线负载，report_power 按 net 排序才能定位总线翻转热点（F.1/F.2）。</div>
+  </li>
+</ol>
+</div>
+</div>
+
+<div class="item l2" id="l2-5">
+<h3><span class="num">L2.5</span>握手协议防翻转 <span class="badge L2">L2</span></h3>
+<p class="why">为什么：AXI/AHB valid-ready 握手中，空闲周期若仍翻转地址/数据总线，就是浪费。流水线 stall 时数据保持还是翻转，差别很大。</p>
+<p class="how">怎么做：</p>
+<ul>
+  <li><b>valid 驱动数据</b>：数据寄存器只在 valid 有效时更新，无效时保持（即握手级 operand isolation）。</li>
+  <li><b>避免组合直通</b>：握手数据打一拍寄存器，阻断上游翻转传播到下游长线。</li>
+  <li><b>低功耗总线协议</b>：如 AXI 的 WSTRB 写屏蔽，未写 byte lane 不驱动。</li>
+</ul>
+<pre><code><span class="cm">// valid 无效(bubble)时 data/addr 保持, 不跟随上游总线空翻</span>
+<span class="kw">always</span> @(<span class="kw">posedge</span> clk <span class="kw">or</span> <span class="kw">negedge</span> rst_n)
+<span class="kw">begin</span>
+    <span class="kw">if</span> (!rst_n)
+    <span class="kw">begin</span>
+        data_r <= <span class="num">'0</span>;
+        addr_r <= <span class="num">'0</span>;
+    <span class="kw">end</span>
+    <span class="kw">else if</span> (valid_i & ready_o)   <span class="cm">// 仅握手成功拍更新</span>
+    <span class="kw">begin</span>
+        data_r <= data_i;
+        addr_r <= addr_i;
+    <span class="kw">end</span>
+<span class="kw">end</span>
+<span class="cm">// AXI 写屏蔽: WSTRB=0 的字节通道不更新</span>
+<span class="kw">genvar</span> i; <span class="kw">generate</span> <span class="kw">for</span> (i=<span class="num">0</span>; i<STRB_W; i=i+<span class="num">1</span>)
+    <span class="kw">always</span> @(<span class="kw">posedge</span> clk)
+    <span class="kw">begin</span>
+        <span class="kw">if</span> (wstrb[i])
+            mem[addr][i*<span class="num">8</span> +: <span class="num">8</span>] <= wdata[i*<span class="num">8</span> +: <span class="num">8</span>];
+    <span class="kw">end</span>
+<span class="kw">endgenerate</span></code></pre>
+<p class="land">RTL 落点：valid 无效时数据/地址寄存器保持；<code>report_power</code> 看接口 net 翻转率。</p>
+</div>
+
+<div class="item l2" id="l2-6">
+<h3><span class="num">L2.6</span>毛刺抑制与组合逻辑深度 <span class="badge L2">L2</span></h3>
+<p class="why">为什么：组合逻辑中间节点毛刺（spurious switching）驱动后级无意义翻转，是动态功耗的隐藏来源。组合链越深，毛刺传播越远。</p>
+<p class="how">怎么做：</p>
+<ul>
+  <li><b>关键路径打寄存器</b>：长组合链中间插流水寄存器，既提速度又截断毛刺传播。</li>
+  <li><b>优先级编码重排</b>：把高概率输入放优先级链前端，减少不必要的翻转传播。</li>
+  <li><b>enable 同步化</b>（呼应 L2.1）：enable 打一拍消除毛刺再驱动门控。</li>
+</ul>
+<pre><code><span class="cm">// 反例: a,b,c,d 全组合直通, 中间毛刺一路翻到 out</span>
+<span class="kw">assign</span> out_bad = (a + b) * (c - d);
+
+<span class="cm">// 正解: 中间结果打拍, 毛刺停在寄存器前, 不向下游长线传播</span>
+<span class="kw">reg</span> [15:0] sum_r, diff_r;
+<span class="kw">always</span> @(<span class="kw">posedge</span> clk)
+<span class="kw">begin</span>
+    sum_r  <= a + b;     <span class="cm">// 第 1 级寄存器</span>
+    diff_r <= c - d;
+<span class="kw">end</span>
+<span class="kw">assign</span> out_good = sum_r * diff_r;  <span class="cm">// 第 2 级组合, 输入已稳定</span></code></pre>
+<p class="land">综合落点：<code>report_power</code> 看 internal switching power；流水线寄存器 insertion。</p>
+</div>
+
+<div class="item l2" id="l2-7">
+<h3><span class="num">L2.7</span>条件翻转屏蔽 <span class="badge L2">L2</span></h3>
+<p class="why">为什么：组合块在不需要结果时仍随输入翻转。用使能把输出钳到常数；配合 ICG，整块静止。是 L2.2（操作数隔离）在组合块的推广。</p>
+<p class="how">怎么做：</p>
+<ul>
+  <li><b>输出 mux 钳位</b>：en=0 时输出强制常数，截断向下游传播。</li>
+  <li><b>输入屏蔽</b>：en=0 时组合块输入也钳住，连内部节点都不翻（更彻底，即 L2.2 手法）。</li>
+</ul>
+<pre><code><span class="cm">// 输出钳位</span>
+<span class="kw">wire</span> [15:0] cmp_result = a * b + c;
+<span class="kw">assign</span> result_out = en ? cmp_result : <span class="num">16'b0</span>;
+<span class="cm">// 输入屏蔽（更彻底）</span>
+<span class="kw">wire</span> [15:0] a_q = en ? a : <span class="num">'0</span>;
+<span class="kw">wire</span> [15:0] b_q = en ? b : <span class="num">'0</span>;
+<span class="kw">assign</span> result_out2 = a_q * b_q + c;</code></pre>
+<p class="land">综合落点：<code>set_operand_isolation</code>；<code>report_power</code> 看 internal switching 是否随 en 关断归零。</p>
+</div>
+
+<div class="item l2" id="l2-8">
+<h3><span class="num">L2.8</span>三态总线避免 + 资源共享 <span class="badge L2">L2</span></h3>
+<p class="why">片内三态总线需多 driver 分时驱动，切换瞬间易产生总线冲突/浮空，毛刺多功耗高且 STA 难做。现代低功耗设计倾向<b>用 mux 替代片内三态</b>。</p>
+<p class="how">片内多源选通用 <b>mux</b> 而非三态，避免冲突翻转。双向 pad 才用三态 + oe 控制。</p>
+<pre><code><span class="cm">// 片内: 用 mux 选源, 不用三态 (无冲突/无浮空, 利 STA/低功耗)</span>
+<span class="kw">assign</span> bus = sel ? src_b : src_a;
+<span class="cm">// 双向 pad 才用三态</span>
+<span class="kw">assign</span> pad_io = oe ? tx_data : <span class="num">1'bz</span>;
+<span class="kw">assign</span> rx_data = pad_io;</code></pre>
+<p class="land">RTL 落点：片内禁用三态；Spyglass lint 查多 driver net。资源共享见 L1.5 数据通路架构。</p>
+<div class="think" role="region" aria-label="思考题与提示">
+<h4>思考题</h4>
+<ol>
+  <li>片内三态总线切换 driver 的瞬间，为什么会比 mux 选通更耗电？
+    <div class="hint">三态切换存在 driver 交叠（两个 driver 短暂同时驱动→冲突大电流）或浮空窗口（总线悬空→接收端 X/毛刺），这两种瞬态都产生额外翻转与直通电流；mux 选通是确定的单 driver，无冲突无浮空，翻转干净且利 STA。</div>
+  </li>
+</ol>
+</div>
+</div>
+
+<div class="item l2" id="l2-9">
+<h3><span class="num">L2.9</span>复位树：异步复位 + 同步释放 <span class="badge L2">L2</span></h3>
+<div class="quote">全局复位信号负载巨大、遍布全片，且通常不门控。单一复位翻转时整颗芯片内部节点同时翻转 → di/dt 过大、IR-Drop、若用异步复位大扇出释放还可能造成亚稳态。</div>
+
+<table>
+<tr><th>策略</th><th>复位生效</th><th>释放</th><th>评价</th></tr>
+<tr><td>纯异步</td><td>立即(无时钟)</td><td>异步释放→<b>亚稳态风险</b></td><td>大扇出 di/dt 大，不推荐全局</td></tr>
+<tr><td>纯同步</td><td>需时钟</td><td>同步，安全</td><td>利 STA，但上电无时钟无法复位</td></tr>
+<tr><td><b>异步复位+同步释放</b></td><td>立即</td><td>两级同步器</td><td style="color:var(--good)"><b>推荐：兼顾上电与安全</b></td></tr>
+</table>
+
+<div class="card good">
+<span class="label good">正解 · 异步复位 + 同步释放（两级同步器）</span>
+<pre><code><span class="cm">// 复位生效走异步(上电无时钟也能复位), 释放走两级同步器(无亚稳态)</span>
+<span class="kw">reg</span> rst_meta, rst_sync_n;
+<span class="kw">always</span> @(<span class="kw">posedge</span> clk <span class="kw">or</span> <span class="kw">negedge</span> async_rst_n)
+<span class="kw">begin</span>
+    <span class="kw">if</span> (!async_rst_n)
+        {rst_meta, rst_sync_n} <= <span class="num">2'b00</span>;            <span class="cm">// 异步立即清</span>
+    <span class="kw">else</span>
+        {rst_meta, rst_sync_n} <= {<span class="num">1'b1</span>, rst_meta}; <span class="cm">// 同步释放</span>
+<span class="kw">end</span>
+
+<span class="cm">// 下游用同步后的 rst_sync_n 作异步复位分发</span>
+<span class="kw">always</span> @(<span class="kw">posedge</span> clk <span class="kw">or</span> <span class="kw">negedge</span> rst_sync_n)
+<span class="kw">begin</span>
+    <span class="kw">if</span> (!rst_sync_n)
+        q_r <= <span class="num">'0</span>;
+    <span class="kw">else</span>
+        q_r <= d;
+<span class="kw">end</span></code></pre>
+</div>
+
+<h4>工程落地（降 di/dt / IR-Drop）</h4>
+<ul style="margin:10px 0 10px 24px">
+  <li><b>不要</b>把单一异步复位直接接海量 FF 的异步复位端</li>
+  <li>复位扇出交给 <b>CTS 做平衡</b>，像时钟树一样分级缓冲</li>
+  <li>必要时<b>分段复位</b>（per-domain），让子模块复位释放错峰，削平电流尖峰</li>
+  <li>签核用 <b>IR-Drop 分析</b>（Redhawk/Voltus）跑复位瞬间动态压降</li>
+</ul>
+
+<h4>STA 区别</h4>
+<pre><code><span class="cm"># 同步复位: 普通时序路径, 正常约束时钟周期即可</span>
+<span class="cm"># 异步复位: 释放路径需 recovery/removal 检查</span>
+set_max_delay ... ; <span class="cm"># recovery (释放后第一个沿前稳定)</span>
+set_min_delay ... ; <span class="cm"># removal  (释放前最后一个沿后稳定)</span></code></pre>
+
+<div class="think" role="region" aria-label="思考题与提示">
+<h4>思考题</h4>
+<ol>
+  <li>"异步复位 + 异步释放"有亚稳态风险，为什么"异步复位 + 同步释放"就没有？
+    <div class="hint">异步释放沿若落在 FF 建立/保持窗内 → 亚稳态；同步器让释放对齐时钟沿，保证 Recovery 时序。</div>
+  </li>
+  <li>全片用同一异步复位大扇出，复位瞬间为什么比正常翻转更伤 IR-Drop？
+    <div class="hint">所有 FF 在同一 ns 内同时翻转，di/dt 峰值远高于正常分散翻转，电源网络瞬时压降最大。</div>
+  </li>
+</ol>
+</div>
+<p class="land">配套源码：<code>04_reset_tree/</code>（reset_synchronizer.v 异步复位+同步释放 / sync_reset.v 纯同步复位，<code>make 04</code> 可跑）。</p>
+</div>
+
+<div class="item l2" id="l2-10">
+<h3><span class="num">L2.10</span>多电压域与 Level Shifter <span class="badge L2">L2</span></h3>
+<p class="why">为什么：P<sub>dyn</sub> ∝ V²，电压降一点功耗降很多。关键路径用高压保速度，非关键路径用低压省功耗。但跨压域信号不能直连——必须过 Level Shifter 重建电平，而 LS 会引入延迟和面积，RTL 必须在边界正确处理。</p>
+<p class="how">怎么做：RTL 工程师在跨压域边界要做四件事：</p>
+<ul>
+  <li><b>标注边界</b>：跨压域的输入输出端口要能被工具识别，供 UPF <code>set_level_shifter</code> 自动插入。RTL 不例化 LS，但要保证跨域信号是<b>寄存器输出</b>（直连组合逻辑跨域→LS 后毛刺+时序难收敛）。</li>
+  <li><b>给 LS 留时序余量</b>：LS 自身有 ~1 级逻辑延迟，跨压域路径的时序约束要把这级延迟算进去，不能把它当零延迟理想通路。</li>
+  <li><b>分清 LS 与 isolation</b>：跨<b>不同电压</b>的常通信号用 LS；跨<b>会掉电</b>的信号用 isolation（L3.1）钳定。两者职责不同，别混用——掉电域出来的信号光过 LS 不够，掉电瞬间仍会变 X。</li>
+  <li><b>CDC 检查含跨压域</b>：Spyglass CDC 要把跨压域路径纳入检查，LS 插入点不对会报 CDC 违例。</li>
+</ul>
+<p class="land">落点：RTL 标注跨压域边界 + 寄存器输出 + 留 LS 时序余量；UPF 声明电压域与 LS（L3.8），后端插 LS 单元。典型多 V<sub>dd</sub>：CPU 1.0V / SRAM 0.9V / IO 1.8V。</p>
+<div class="think" role="region" aria-label="思考题与提示">
+<h4>思考题</h4>
+<ol>
+  <li>跨压域信号用组合逻辑直连（不经寄存器）再过 LS，为什么会出问题？
+    <div class="hint">组合输出毛刺经 LS 传到对域被寄存器采样→误翻转，且 LS 后组合路径时序更难收敛。跨域信号应寄存器输出，让 LS 处理的是干净的寄存器 Q。</div>
+  </li>
+  <li>从可掉电域出来的信号，只插 LS 不插 isolation，掉电瞬间会怎样？
+    <div class="hint">掉电瞬间该域输出变 X，X 经 LS 传到常电域→功能错乱。LS 只转电平不钳定掉电态；可掉电域输出必须先过 isolation 钳到确定值（L3.1），常通跨压域才只需 LS。</div>
+  </li>
+</ol>
+</div>
+</div>
+
+<div class="item l2" id="l2-11">
+<h3><span class="num">L2.11</span>过度优化的代价（反向权衡） <span class="badge L2">L2</span></h3>
+<p class="why">为什么：前面每条都在讲"怎么省电"。但低功耗手段用过头会<b>反噬</b>——省下的功耗被手段自身引入的面积、漏电、性能、空转能耗吃掉，甚至净亏。工程上"做不做"比"怎么做"更关键。</p>
+
+<table>
+<tr><th>手段</th><th>用过头会怎样</th><th>反噬机理</th><th>判据</th></tr>
+<tr><td><b>ICG 插太多</b></td><td>小位宽寄存器组也门控</td><td>门控单元自身有面积+漏电开销，<b>超过省下的 FF 翻转功耗</b></td><td><code>minimum_bitwidth</code> 阈值 3~4 bit（见 L3.2），<code>&lt; N</code> 不插</td></tr>
+<tr><td><b>过度串行化</b></td><td>32b×32b 拆 4 拍 8b×8b 一味求小</td><td>单元小了，但运算拉长 N 倍 → <b>漏电积分时间变长</b>，低压下动态省了漏电反升，吞吐还跌</td><td>算"<b>每操作总能量</b>"而非"每拍功耗"；低压区串行化收益骤减</td></tr>
+<tr><td><b>电源门控粒度太细</b></td><td>每个小模块独立域</td><td>开关单元 + isolation + retention 的面积/漏电开销 <b>&gt; 该域省下的漏电</b></td><td>掉电收益 vs 域开销核算；小域并入大域共享开关</td></tr>
+<tr><td><b>DVFS 切换太频</b></td><td>负载抖动就切 OPP</td><td>每次切换有电压稳定等待（μs 级空转）+ 调压能耗，<b>频繁切换使空转能耗超过降频省下的</b></td><td>切换间隔 ≫ 电压稳定时间；加滞回/防抖</td></tr>
+</table>
+
+<div class="card warn">
+<span class="label tip">通则</span>
+<p style="margin:0">低功耗不是"手段堆叠"，是<b>逐项核算</b>：每项手段问"省的 &gt; 它引入的开销吗？"（呼应 PPA 框架）。"做得越多越省"是新手错觉——ICG、串行化、PG 各自都有收益拐点，越过拐点就是净亏。<code>report_power</code> 按 net/cell 排序、对比"加手段前后"的总功耗，而不是假设"加了就省"。</p>
+</div>
+</div>
+</section>
+
+<hr><div class="part-label">— L3 · 门级/物理级 —</div>
+<section id="l3">
+<h2><span class="tag" style="background:var(--c03)">L3</span>门级/物理级 · 实现落点</h2>
+<div class="layer-intro">
+<p><b>L3 控制的核心变量是 I<sub>leak</sub>（漏电）和局部 C（单元选择）。</b>这一层的优化依赖工艺库、UPF 功耗意图、后端工具链。RTL 工程师需要理解这些物理实现以写出"后端友好"的代码。</p>
+<p style="margin-top:10px"><span class="label tip">认知校准</span> L3 虽依赖库/后端，但 RTL 要为它"留接口"：手动例化 ICG（L3.2）、预留 iso/sleep/scan_en 控制端口（L3.1/L3.7）、retention save/restore 时序（L3.1）——<b>这些是 RTL 工程师的活</b>，不是甩给后端就行。后端插单元，RTL 定接口与时序协议。</p>
+<div class="lever-bar"><span style="color:var(--dim)">杠杆强度</span><span class="bar" style="width:140px;background:var(--c03)"></span><span style="color:var(--c03);font-weight:700">中</span></div>
+</div>
+
+<div class="item l3" id="l3-1">
+<h3><span class="num">L3.1</span>电源门控物理单元 <span class="badge L3">L3</span></h3>
+<p class="dim" style="margin-bottom:8px"><b>层级边界</b>：本条是 <a style="color:var(--c01)"  href="#l1-3">L1.3</a> PG 架构的物理落地，专注<b>单元实现</b>（switch/isolation/retention 怎么做），不重复架构决策。</p>
+<p class="why">为什么：L1 定了电源域架构，L3 负责把域"物理落地"——插入开关单元、隔离单元、保持寄存器。</p>
+
+<h4>Header/Footer Switch</h4>
+<p><b>Header Switch (PMOS)</b> 插在 V<sub>dd</sub> 和虚拟 V<sub>vdd</sub> 之间，sleep=1 时 PMOS 关断，模块失电。优点：地完整，利于地噪声。缺点：PMOS 导通电阻大，需更大面积。</p>
+<p><b>Footer Switch (NMOS)</b> 插在 V<sub>ss</sub> 和虚拟 V<sub>vss</sub> 之间。优点：NMOS 开关效率高面积小。缺点：地浮空，可能影响噪声容限。</p>
+
+<h4>Isolation Cell（隔离单元）</h4>
+<p>掉电前把模块输出钳到已知值（0/1/last），防止掉电模块输出 X 传播给上电域。</p>
+<pre><code><span class="cm">// sleep 拉起前先 iso_en, 把掉电模块输出钳到 0, 上电域不会收到 X</span>
+<span class="kw">assign</span> out_iso = iso_en ? <span class="num">1'b0</span> : out_internal;
+<span class="cm">// 掉电时序: iso_en=1 → sleep=1(切电源) ... 唤醒: sleep=0 → 等稳定 → iso_en=0</span></code></pre>
+
+<h4>Retention Register（保持寄存器）</h4>
+<p>掉电时用始终供电的"影子锁存器"保存状态，上电后恢复，省去重新初始化。</p>
+<pre><code><span class="cm">// 主寄存器随电源关; 影子 latch 始终供电(always-on 域), sleep 时把状态存进去</span>
+<span class="cm">// 铁律: 每个变量只由一个进程驱动——q_main 只归时钟块, q_shadow 只归 latch 块</span>
+<span class="kw">reg</span> q_main;        <span class="cm">// 主寄存器(可掉电域)</span>
+<span class="kw">reg</span> q_shadow;      <span class="cm">// 影子 latch(always-on, 保持态不掉电)</span>
+<span class="kw">always</span> @(<span class="kw">posedge</span> clk <span class="kw">or</span> <span class="kw">negedge</span> rst_n)
+<span class="kw">begin</span>
+    <span class="kw">if</span> (!rst_n)
+        q_main <= <span class="num">1'b0</span>;
+    <span class="kw">else if</span> (restore)
+        q_main &lt;= q_shadow;  <span class="cm">// 上电后从影子回填(restore 单拍脉冲)</span>
+    <span class="kw">else</span>
+        q_main &lt;= d;
+<span class="kw">end</span>
+<span class="kw">always</span> @(*)              <span class="cm">// latch: save_n=1 透明捕获, =0 保持(有意推断 latch)</span>
+<span class="kw">begin</span>
+    <span class="kw">if</span> (save_n)
+        q_shadow = q_main;  <span class="cm">// 掉电前锁存主寄存器值</span>
+<span class="kw">end</span></code></pre>
+<p class="land">实现落点：UPF 定义 power domain + isolation + retention + level shifter；后端插开关单元。RTL 层只需在接口预留 iso/sleep 控制，逻辑实现靠库单元。</p>
+
+<div class="think" role="region" aria-label="思考题与提示">
+<h4>思考题</h4>
+<ol>
+  <li>header switch（PMOS）和 footer switch（NMOS）各有什么取舍？
+    <div class="hint">header 保地完整利于地噪声，但 PMOS 导通电阻大需更大面积；footer 用 NMOS 开关效率高面积小，但地浮空影响噪声容限。主流多选 header 保地参考。</div>
+  </li>
+  <li>isolation cell 的供电为什么必须挂在 always-on 域，钳位值选 0 还是 1？
+    <div class="hint">isolation 的职责就是掉电域失电后仍向常电域输出确定值，自己必须始终有电。钳位值看下游逻辑：接收端是 reset 有效低则钳 0，是使能有效高则钳 0 避免误触发——按下游语义定，UPF <code>-clamp_value</code> 指定（L3.8）。</div>
+  </li>
+  <li>retention 的 save/restore 时序和掉电/唤醒顺序怎么配合（L3.9）？
+    <div class="hint">掉电前 save（存影子 latch）→ 断电；上电稳定后 restore（回填主寄存器）。save 必须在断电前完成，restore 必须在 pwrok=1 后、撤隔离前完成——顺序错了状态就丢。</div>
+  </li>
+</ol>
+</div>
+</div>
+
+<div class="item l3" id="l3-2">
+<h3><span class="num">L3.2</span>ICG 物理实现 <span class="badge L3">L3</span></h3>
+<p class="why">为什么：L2 给了 ICG 编码模板，但流片时门控单元是具体的工艺库 cell，不是行为级 latch。</p>
+
+<h4>库单元结构与工作原理</h4>
+<p>典型 ICG 单元（如 <code>CKLNQ</code> / <code>CKGTE</code>）内部是<b>负电平触发 latch + AND 门</b>：</p>
+<ul style="margin:10px 0 10px 24px">
+  <li>CK=0 时 latch 透明，EN 直通到 latch 输出。此时 AND 输出 CKG=0（因为 CK=0），不产生毛刺。</li>
+  <li>CK=1 时 latch 锁存 EN，AND 输出 CKG=EN_latched。由于 latch 在 CK 上升沿前已锁好，CKG 不会出现窄脉冲。</li>
+  <li>这个时序保证了<b>CKG 的下降沿与 CK 严格对齐、上升沿无毛刺</b>。</li>
+</ul>
+
+<table>
+<tr><th>单元</th><th>特点</th><th>用途</th></tr>
+<tr><td><code>CKLNQ</code></td><td>基础 ICG，带 TE (test enable)</td><td>通用寄存器组门控</td></tr>
+<tr><td><code>CKGTE</code></td><td>带 TE 的增强型</td><td>大扇出门控（SRAM 域、CPU 核）</td></tr>
+<tr><td><code>CKLNQTE</code></td><td>带 TE + 异步复位</td><td>复位敏感域</td></tr>
+</table>
+
+<h4>三个硬核约束</h4>
+<ol style="margin:10px 0 10px 24px">
+  <li><b><code>dont_touch</code></b>：手动例化的 ICG 必须设 dont_touch，否则 DC 可能拍平重构 → 门控失效。</li>
+  <li><b><code>minimum_bitwidth</code></b>：位宽太小的寄存器组不值得门控——ICG 本身的面积/功耗开销超过省下的 FF 翻转功耗。通常 threshold 取 3~4 bit。</li>
+  <li><b>库单元替换</b>：行为级 <code>always @(*) if (!CK) en_lat = EN;</code> 模型只能在仿真用，流片前必须换成真实库单元（工艺厂提供 <code>.db</code>/<code>.lib</code>）。</li>
+</ol>
+
+<p>DC 约束示例：</p>
+<pre><code>set_clock_gating_style \
+    -positive_edge_logic integrated \
+    -negative_edge_logic integrated \
+    -minimum_bitwidth <span class="num">4</span>          <span class="cm"># < 4 bit 不插 ICG</span>
+set_dont_touch [get_cells u_cpu/u_core_clk_gate]  <span class="cm"># 保护手动 ICG</span></code></pre>
+
+<div class="think" role="region" aria-label="思考题与提示">
+<h4>思考题</h4>
+<ol>
+  <li>为什么手动例化的 ICG 必须设 dont_touch，不设会怎样？
+    <div class="hint">DC 综合优化时会尝试拍平/重构逻辑，可能把 ICG 的 latch+AND 结构打散重组成普通门控，门控时序保证（负电平采样无毛刺）被破坏，轻则插毛刺重则门控失效。dont_touch 锁住结构。</div>
+  </li>
+  <li>minimum_bitwidth 设 4，对一个 2-bit 寄存器组插 ICG 值不值？
+    <div class="hint">不值。ICG 单元自身面积/功耗开销固定，2-bit FF 翻转功耗太小，省的还不够 ICG 开销，净亏。所以阈值取 3~4 bit，小于则不门控。</div>
+  </li>
+  <li>ICG 库单元为什么是"负电平 latch + AND"而非正沿寄存器？
+    <div class="hint">负电平 latch 在 CK=0 半周期透明采样 EN，CK 上升沿前已锁好，AND 输出 CKG 上升沿与 CK 对齐且无毛刺。用正沿寄存器会有 setup/hold 竞争，门控时钟易出窄脉冲。</div>
+  </li>
+</ol>
+</div>
+</div>
+
+<div class="item l3" id="l3-3">
+<h3><span class="num">L3.3</span>多阈值电压 Multi-Vt 混合 <span class="badge L3">L3</span></h3>
+<p class="why">为什么：同一工艺提供 HVT（高 Vt，漏电小但慢）/ SVT / LVT（低 Vt，快但漏电大）。漏电与 Vt 呈指数关系，Vt 差一档漏电差一个数量级（详见 L4.2）。</p>
+<p class="how">怎么做：</p>
+<ul>
+  <li><b>关键路径用 LVT</b> 保速度，非关键路径换 HVT 降漏电。</li>
+  <li><b>面积换漏电</b>：把不在关键路径上的门换成高 Vt 单元，几乎不损速度却能砍大量漏电。</li>
+  <li>DC 自动混合：工具按 timing slack 自动选 Vt——正 slack 大则换 HVT，负 slack 则换 LVT。</li>
+</ul>
+<p class="land">综合落点：DC <code>set_max_leakage_power</code>；多 Vt 库配合 <code>set_multi_vth_constraint</code>；<code>report_threshold_voltage_group</code> 看各 Vt 占比。</p>
+
+<div class="think" role="region" aria-label="思考题与提示">
+<h4>思考题</h4>
+<ol>
+  <li>为什么多 Vt 混合能"几乎不损速度却砍大量漏电"？
+    <div class="hint">关键路径用 LVT 保速度，非关键路径（正 slack 大）换成 HVT——HVT 慢但路径本就有余量，速度不退化，漏电却降一个数量级（L4.2）。</div>
+  </li>
+  <li>全片都用 HVT 岂不漏电最低？为什么不这么做？
+    <div class="hint">HVT 慢，关键路径时序违例→功能跑不到目标频率。多 Vt 是"该快的地方快、该省的地方省"，不是一味求省。</div>
+  </li>
+</ol>
+</div>
+</div>
+
+<div class="item l3" id="l3-4">
+<h3><span class="num">L3.4</span>晶体管级漏电抑制：体偏置 / 堆叠 / 栅长 / IVC <span class="badge L3">L3</span></h3>
+<p class="why">为什么：多 Vt（L3.3）是静态选 Vt，但这些手段能在<b>运行中或综合后</b>进一步压漏电——尤其对不能掉电的 always-on 域，漏电抑制是唯一手段。</p>
+<p class="how">怎么做：</p>
+<ul>
+  <li><b>体偏置 Body Biasing（RBB/FBB）</b>：给衬底加偏压动态调 Vt——<b>反向体偏 RBB</b> 提 Vt 降漏电，<b>正向体偏 FBB</b> 降 Vt 提速度。可运行时切换，常与 PG/DVFS 联用（空闲 RBB 压漏电，瞬时 FBB 提速）。有效性依赖工艺（FD-SOI 强、FinFET 弱，见 L4.4）。</li>
+  <li><b>晶体管堆叠效应（stack effect）</b>：串联的多个关断管比单个关断管漏电更低——中间节点自偏压抬高了源端使 Vgs 下降、亚阈值漏电指数降低。RTL 层面利用：组合逻辑中"关断的栈"天然省漏电；后端可有意把非关键路径的门做成堆叠结构（双栅串联）降漏电，牺牲少许速度换大幅漏电下降。</li>
+  <li><b>栅长偏置（gate-length biasing）</b>：把非关键路径晶体管的栅长略加大（如 1×→1.2×），Vt 随之提高、漏电下降，速度略降但路径有余量。后端/工艺级手段，DC/库支持按 slack 自动偏置栅长。</li>
+  <li><b>输入向量控制 IVC（Input Vector Control）</b>：组合逻辑的漏电依赖输入组合（不同输入使不同管栈关断）。always-on 域空闲时，软件/控制逻辑把输入钉在"<b>漏电最低的输入向量</b>"上（离线预分析得到），在不掉电的前提下压漏电。适用于不能 PG 但会长期空闲的常电逻辑。</li>
+</ul>
+<p class="land">落点：体偏/栅长偏置是后端+工艺级（RTL 不直接写，但 RTL 要知道 always-on 域有这些旋钮）；IVC 是 RTL/微架构级——控制器在 idle 时驱动最优输入向量。这些手段主要服务于不能掉电的 always-on 域。</p>
+
+<div class="think" role="region" aria-label="思考题与提示">
+<h4>思考题</h4>
+<ol>
+  <li>为什么 IVC 只适用于 always-on 域，而不直接对可掉电域用？
+    <div class="hint">可掉电域空闲就直接 PG——漏电归零，比任何 IVC 都彻底。IVC 是"不能掉电、但又长期空闲"时的次优解（如必须常供电的配置寄存器、唤醒检测逻辑），用最低漏电输入向量压住静态功耗。</div>
+  </li>
+  <li>堆叠效应降漏电的代价是什么，为什么只用在非关键路径？
+    <div class="hint">串联管增大了等效电阻和寄生电容→门延迟上升、动态功耗略增。关键路径用了会时序违例，故只用在正 slack 大的非关键路径，用速度余量换漏电下降。</div>
+  </li>
+</ol>
+</div>
+</div>
+
+<div class="item l3" id="l3-5">
+<h3><span class="num">L3.5</span>SRAM 物理模式：与通用 PG 的差异与落点 <span class="badge L3">L3</span></h3>
+<p class="dim" style="margin-bottom:8px"><b>层级边界</b>：SRAM 的"降压保持/睡眠/bank 掉电/编译器选型"一条龙见 <a style="color:var(--accent)" href="#sram">存储器专章 M.1–M.5</a>。本条只讲 <b>L3 视角</b>——SRAM 物理模式与通用 PG 单元（<a style="color:var(--c03)" href="#l3-1">L3.1</a>）的本质差异，及 RTL/UPF 怎么接。SRAM 是编译器固化的特殊 macro，接入方式与通用 PG 不同，混淆会接错接口。</p>
+<p class="why">为什么：SRAM 的低功耗态（retention/sleep/power-down）<b>电路全在编译器视图内部</b>，不是 RTL 能拼的通用单元。IC 设计工程师要分清"哪些靠编译器 macro、哪些靠通用 PG 单元、RTL 各留什么接口"，否则会把 SRAM retention 当通用 retention register 接，接口全错。</p>
+<p class="how">怎么做——SRAM 物理模式与通用 PG 的三处关键差异：</p>
+<ul>
+  <li><b>retention 机制不同，接口也不同</b>：通用 retention register（L3.1）= 掉电前把状态存进影子 latch、上电 restore 回填，<b>RTL 必须留 save_n/restore 接口</b>；SRAM retention = 降压到 V<sub>ret</sub> 保住 cell（数据没离开 cell，无需搬移），<b>RTL 不留 save/restore</b>，只发一条"进 retention"模式命令（拉 retention_en）。两者机制完全不同——<b>别把 SRAM retention 套用 L3.1 的 save/restore 接口</b>。</li>
+  <li><b>掉电与降压按"要不要保数据"二选一</b>：bank 完全不用 → 通用 power switch 掉电（同 L3.1 header/footer，漏电≈0 但<b>丢数据</b>、唤醒慢需重载）；bank 暂存要保数据 → 降压 retention（V<sub>ret</sub>，漏电降但不丢、唤醒快）。同一 bank 可按空闲时长分时切换两态（见 MEM M.2/M.3 对比表）。</li>
+  <li><b>物理实现归编译器/后端，RTL 只调模式脚</b>：V<sub>ret</sub> 电压值、字线/读放关断电路都固化在编译器 low-power/retention 视图里，RTL 不写任何物理逻辑——控制器 FSM 只拉模式脚（sleep_n/retention_en/cs_n），时序按 L3.9 握手思路排。</li>
+</ul>
+<p class="land">落点：SRAM 物理模式靠编译器视图 + UPF 声明（电源域 + 独立 V<sub>ret</sub> 供电脚 supply net，L3.8）；RTL 只调模式脚、控制器 FSM 排 retention/掉电时序。完整策略→物理→编译器一条龙见存储器专章。</p>
+
+<div class="think" role="region" aria-label="思考题与提示">
+<h4>思考题</h4>
+<ol>
+  <li>SRAM retention 为什么不需要像通用 retention register（L3.1）那样留 save/restore 接口？
+    <div class="hint">SRAM retention 是降压保 cell（V_ret），数据始终在 cell 里没丢，无需"存到影子再回填"；通用 retention register 掉电时 cell 失电数据丢，才需影子 latch 做 save/restore。机制根本不同，套用 L3.1 接口是常见接错。</div>
+  </li>
+  <li>一个 bank "暂时不用但要保数据" vs "完全不用且可丢数据"，分别该用哪种物理模式？
+    <div class="hint">保数据→降压 retention（V_ret，漏电降、数据在、唤醒 μs 级）；可丢数据→通用 power switch 掉电（漏电≈0、数据丢、唤醒 ms 级需重载）。按"要不要保数据 + 空闲时长"选，对比见 M.2/M.3。</div>
+  </li>
+</ol>
+</div>
+</div>
+
+<div class="item l3" id="l3-6">
+<h3><span class="num">L3.6</span>tie cell 与输入终结 <span class="badge L3">L3</span></h3>
+<p class="why">为什么：未用输入引脚若悬空，CMOS 输入级可能偏在阈值附近，PMOS+NMOS 同时微导通→持续直通电流（静态漏电放大）。另外直接接 V<sub>dd</sub>/V<sub>ss</sub> 的栅极易受 ESD/噪声损伤。</p>
+<p class="how">怎么做：</p>
+<ul>
+  <li>所有未用输入通过 <b>tie cell</b>（<code>TIEH</code>/<code>TIEL</code>）接确定电平。tie cell 是专门设计的单元，提供弱驱动恒定电平，保护栅极不受电源噪声/ESD 损伤。</li>
+  <li>双向引脚三态时确保有弱上下拉。</li>
+</ul>
+<p class="land">落点：IO ring / pad 级约束；Spyglass lint 查 floating input。</p>
+</div>
+
+<div class="item l3" id="l3-7">
+<h3><span class="num">L3.7</span>低功耗与 DFT 的冲突 <span class="badge L3">L3</span></h3>
+<div class="card bad">
+<span class="label bad">核心矛盾</span>
+<p style="margin:0">DFT（扫描测试）的隐含前提是"<b>全片可控、时钟全通、电源常开</b>"。而低功耗手段恰恰打破了这三条：ICG 掐时钟、PG 断电源、retention 改寄存器结构。两者交叉地带是真实工程硬伤——PG/ICG 不为 DFT 留接口，芯片可能<b>测不动</b>。</p>
+</div>
+
+<table>
+<tr><th>矛盾</th><th>后果</th><th>解法</th></tr>
+<tr><td><b>ICG 掐了时钟，扫描移位没时钟</b></td><td>扫描时 FF 需要每个周期翻转，ICG 在 EN=0 时掐时钟 → 扫描链卡死</td><td>ICG 单元带 <b>TE（test enable）</b>引脚，扫描模式 <code>scan_en=1</code> 强制 ICG 透明（CKG=CK），时钟全通。<b>这就是 L3.2/L2.1 里 ICG 单元"带 TE"的原因</b></td></tr>
+<tr><td><b>扫描链穿过 power domain</b></td><td>断电域 FF 在掉电时输出 X，污染整条扫描链；上电域移位进来的数据被断电段吞掉</td><td>跨域处插 isolation（扫描模式 iso_en 常开钳定）；或<b>扫描链重排绕开断电域</b>，断电域单独成链</td></tr>
+<tr><td><b>retention 寄存器在扫描中怎么处理</b></td><td>影子 latch 若混入扫描链，save/restore 时序与移位冲突；主寄存器掉电态无法移位</td><td>扫描通常<b>只覆盖主寄存器</b>；retention 的 save/restore 在扫描外用独立控制信号，test mode 下旁路影子逻辑</td></tr>
+<tr><td><b>test clock 与功能门控时钟</b></td><td>功能时钟被 ICG 门控，扫描移位需稳定时钟</td><td>用独立 test clock（不经过 ICG）；或 ICG 的 TE 透明让功能时钟充当 test clock，扫描时 EN 随意</td></tr>
+</table>
+
+<h4>ICG 例化的 TE 接线（RTL 必须留）</h4>
+<pre><code><span class="cm">// 手动例化 ICG: TE 接全局 scan_enable, 扫描时强制透明; EN 接功能门控</span>
+<span class="kw">CKLNQTE_1</span> u_icg (
+    .CK (clk),          <span class="cm">// 源时钟</span>
+    .E  (enable_reg),   <span class="cm">// 功能门控使能 (来自 L2.1 打拍后的干净信号)</span>
+    .TE (scan_en),      <span class="cm">// 测试使能: 扫描时强制 CKG=CK, 时钟全通</span>
+    .Q  (clk_gated)     <span class="cm">// 门控后时钟</span>
+);
+<span class="cm">// 扫描 FF 用 clk_gated 作时钟, scan_en 期间无论 EN 如何都走全速时钟</span></code></pre>
+
+<p class="land">落点：RTL 预留 <code>scan_en</code>/<code>test_mode</code> 全局端口，手动 ICG 的 TE 接 <code>scan_en</code>（配套源码见 <code>02_clock_gating/icg_cell.v</code>）；UPF <code>add_power_state</code> 定义 test mode 电源状态（全上电）；扫描链规划在 RTL/网表阶段避开断电域。</p>
+
+<div class="think" role="region" aria-label="思考题与提示">
+<h4>思考题</h4>
+<ol>
+  <li>为什么 ICG 单元一定要带 TE，而普通 ICG 行为模型（L2.1 的 <code>always @(*) if(!CK) en_lat=EN;</code>）没有？
+    <div class="hint">行为模型仿真不跑扫描，TE 无用；流片库单元必须支持扫描时强制透明，否则测试覆盖率归零。</div>
+  </li>
+  <li>扫描链若直接穿过一个会掉电的域，移位到断电段会怎样？
+    <div class="hint">断电段 FF 输出 X，下游移位捕获全 X，整条链后段数据无效；必须 iso 钳定或重排绕开。</div>
+  </li>
+</ol>
+</div>
+</div>
+
+<div class="item l3" id="l3-8">
+<h3><span class="num">L3.8</span>UPF 功耗意图实操 <span class="badge L3">L3</span></h3>
+<p class="why">为什么：电源域、隔离、保持、跨压域这些结构散落在网表里没法靠 RTL 表达——它们是"物理意图"。UPF（IEEE 1801）用一份文本把这些意图声明清楚，<b>同一份 UPF 喂给 DC 综合插单元、Formality 形式验证、后端布线、PTPX 签核</b>，保证各环节看到的电源拓扑一致。手改网表插 isolation 是上一代做法，现已淘汰。</p>
+<p class="dim" style="margin:6px 0"><b>格式之争</b>：早期 Si2 推 <b>CPF（Common Power Format）</b>，Syntax/语义与 UPF 类似但互不兼容；UPF 经 IEEE 1801 标准化后成为业界主流（Synopsys/Cadence/Mentor 全支持），CPF 仅少数老流程用。新项目一律选 UPF；接老流程才需了解 CPF。两者表达的电源意图一致，差异在语法。</p>
+
+<div class="card warn">
+<span class="label tip">关键认知：UPF 声明 + RTL 接口必须配对</span>
+<p style="margin:0">UPF 只声明"哪个域要 isolation、用哪个控制信号"，<b>控制信号本身要 RTL 提供</b>（iso_en/sleep_n/save_n/restore，见 <a style="color:var(--c03)"  href="#l3-9">L3.9</a>）。两份文件对不上——UPF 声明的 iso_en 在 RTL 里不存在，或 RTL 有的 sleep_n 没在 UPF 里挂到对应域——后端插的单元就和 RTL 接口断开，掉电时输出照样 X。UPF 和 RTL 是<b>同一套电源意图的两个面</b>。</p>
+</div>
+
+<h4>核心命令速查</h4>
+<table>
+<tr><th>命令</th><th>作用</th><th>对应 L3 单元</th></tr>
+<tr><td><code>create_supply_port/net</code></td><td>声明电源/地网络（VDD/VSS/VDD_CPU）</td><td>供电网络基础</td></tr>
+<tr><td><code>create_power_domain</code></td><td>定义电源域（always-on / 可掉电）</td><td>L1.3 域划分落地</td></tr>
+<tr><td><code>create_power_switch</code></td><td>声明 header/footer 开关及控制信号</td><td>L3.1 header/footer switch</td></tr>
+<tr><td><code>set_isolation</code></td><td>给跨域输出插 isolation，指定钳位值与控制</td><td>L3.1 isolation cell</td></tr>
+<tr><td><code>set_level_shifter</code></td><td>跨压域插 level shifter（升/降/双向）</td><td>L2.10 多电压域</td></tr>
+<tr><td><code>set_retention</code></td><td>给掉电域寄存器插 retention，指定 save/restore 控制</td><td>L3.1 retention register</td></tr>
+<tr><td><code>add_power_state</code> / <code>add_port_state</code></td><td>定义域的电源状态表（ON/OFF/RET）及合法迁移</td><td>power_state_table</td></tr>
+</table>
+
+<h4>最小双域 SoC UPF 草稿</h4>
+<p>场景：一个 always-on 顶域 <code>PD_TOP</code>（1.0V 常电，含 PMU/RTC）+ 一个可掉电子域 <code>PD_CPU</code>（1.0V，空闲时掉电，关键寄存器 retention）。CPU 域输出到 TOP 域需 isolation；掉电域寄存器 retention 保存。</p>
+<pre><code><span class="cm"># ===== 1. 供电网络 =====</span>
+create_supply_port VDD
+create_supply_port VSS
+create_supply_net VDD  -domain PD_TOP
+create_supply_net VSS  -domain PD_TOP
+create_supply_net VDD  -domain PD_CPU
+create_supply_net VSS  -domain PD_CPU
+set_domain_supply_net PD_TOP  -primary_power_net VDD  -primary_ground_net VSS
+set_domain_supply_net PD_CPU  -primary_power_net VDD  -primary_ground_net VSS
+
+<span class="cm"># ===== 2. 电源域 =====</span>
+create_power_domain PD_TOP  -elements {top pmu rtc}
+create_power_domain PD_CPU  -elements {u_cpu}  <span class="cm"># 子域, 可掉电</span>
+
+<span class="cm"># ===== 3. 电源开关 (header switch) =====</span>
+create_power_switch sw_cpu \
+    -domain PD_CPU \
+    -input_supply_port  {in  VDD} \
+    -output_supply_port {out VDD_CPU_VIRT} \
+    -control_port {ctrl sleep_n} \
+    -on_state  {on  ctrl == 1} \
+    -off_state {off ctrl == 0}            <span class="cm"># sleep_n=0 断电 (RTL 提供, 见 L3.9)</span>
+
+<span class="cm"># ===== 4. 隔离 (CPU→TOP 输出钳 0) =====</span>
+set_isolation iso_cpu_out \
+    -domain PD_CPU \
+    -isolation_power_net VDD  -isolation_ground_net VSS \
+    -clamp_value 0 \
+    -applies_to outputs                 <span class="cm"># iso 单元由常电域供电</span>
+
+<span class="cm"># ===== 5. 保持寄存器 (掉电前 save, 上电后 restore) =====</span>
+set_retention ret_cpu \
+    -domain PD_CPU \
+    -retention_power_net VDD  -retention_ground_net VSS \
+    -applies_to registers               <span class="cm"># 影子 latch 常电</span>
+
+<span class="cm"># ===== 6. 电源状态表 (合法状态) =====</span>
+add_power_state PD_CPU \
+    -state {ON  {sleep_n == 1 && pwrok == 1}} \
+    -state {OFF {sleep_n == 0}} \
+    -state {RET {sleep_n == 0 && save_n == 0}}   <span class="cm"># retention 保持态</span>
+</code></pre>
+
+<div class="card good">
+<span class="label good">这份草稿和谁对接</span>
+<p style="margin:0">① RTL 控制器（L3.9）按握手协议驱动 <code>sleep_n/save_n/iso_en</code>；② DC 吃 UPF 在综合时插 switch/iso/retention 单元；③ Formality 用 UPF 做电源感知的形式验证（掉电态等价）；④ PTPX/后端用 UPF 知道哪些域可掉电，做电源感知的功耗/IR 分析。<b>一份 UPF，四处消费</b>。</p>
+</div>
+
+<div class="think" role="region" aria-label="思考题与提示">
+<h4>思考题</h4>
+<ol>
+  <li>UPF 里声明了 isolation，但 RTL 没提供 iso_en 端口，会怎样？
+    <div class="hint">后端插了 isolation cell 却没有控制信号驱动，iso_en 悬空或被默认值钳住——要么永远隔离（功能错），要么从不隔离（掉电照样 X）。UPF 和 RTL 必须成对维护。</div>
+  </li>
+  <li>为什么 isolation 单元的供电要挂在 always-on 域（<code>-isolation_power_net VDD</code>）而不是 CPU 域？
+    <div class="hint">isolation 的职责就是"CPU 掉电后仍向 TOP 输出确定值"，它自己必须始终有电；若挂 CPU 域，掉电时 iso 单元也断电，钳位失效。</div>
+  </li>
+</ol>
+</div>
+</div>
+
+<div class="item l3" id="l3-9">
+<h3><span class="num">L3.9</span>电源管理 RTL 接口约定（掉电/唤醒握手协议）<span class="badge L3">L3</span></h3>
+<p class="why">为什么：电源门控不是"拉一下 sleep 就完事"。掉电前要先隔离输出（防 X 传播）、flush 在途事务、存保持寄存器；上电后要等电源稳定、回填保持寄存器、再撤隔离。<b>这套时序协议是 RTL 工程师的活</b>——后端只照着 UPF 插单元，不替你排顺序。PG 控制器（PMU）FSM 写错是真实硅片"唤醒死机/掉电挂死"的头号原因。</p>
+
+<h4>端口约定</h4>
+<table>
+<tr><th>信号</th><th>方向</th><th>含义</th></tr>
+<tr><td><code>sleep_n</code></td><td>PMU→模块</td><td>掉电请求（低有效）。=0 请求该域进入掉电</td></tr>
+<tr><td><code>nsh / sleep_ack</code></td><td>模块→PMU</td><td>掉电握手应答（need-shutdown handshake）。模块 flush 完在途事务、做好断电准备后拉起，表示"可以断电了"</td></tr>
+<tr><td><code>save_n</code></td><td>PMU→模块</td><td>保持寄存器存入（低有效）。=0 把状态存进影子 latch</td></tr>
+<tr><td><code>restore</code></td><td>PMU→模块</td><td>保持寄存器回填（高有效）。上电后从影子 latch 恢复</td></tr>
+<tr><td><code>iso_en</code></td><td>PMU→模块</td><td>隔离使能。=1 把跨域输出钳到确定值</td></tr>
+<tr><td><code>pwrok</code></td><td>电源/PMU→模块</td><td>power-ok，电源/开关已稳定就绪。唤醒后必须等 pwrok=1 才能撤隔离、回填</td></tr>
+<tr><td><code>wake_ack</code></td><td>模块→PMU</td><td>唤醒完成应答。回填+复位释放完成，可恢复正常工作</td></tr>
+</table>
+
+<h4>掉电时序（power-down sequence）</h4>
+<table>
+<tr><th>拍</th><th>PMU 动作</th><th>模块/域状态</th><th>为什么这步在这</th></tr>
+<tr><td>①</td><td>停喂新任务，置 <code>sleep_n=0</code></td><td>模块进入 flush，处理在途事务</td><td>不断电就 flush，否则在途数据丢</td></tr>
+<tr><td>②</td><td>等 <code>nsh/sleep_ack=1</code></td><td>模块 flush 完，声明可断电</td><td>不等就断电→在途事务丢失/总线挂死</td></tr>
+<tr><td>③</td><td>置 <code>save_n=0</code> 存保持寄存器</td><td>影子 latch 锁存状态</td><td>必须在断电前完成</td></tr>
+<tr><td>④</td><td>置 <code>iso_en=1</code> 隔离输出</td><td>跨域输出钳到 0/1</td><td>先隔离再断电，否则断电瞬间输出 X 传给上电域</td></tr>
+<tr><td>⑤</td><td>断电源（switch off）</td><td>PD_CPU 失电，仅影子 latch 常电</td><td>隔离已就位，X 不会外泄</td></tr>
+</table>
+<div class="quote">顺序铁律：<b>flush → save → isolate → 断电</b>。颠倒 isolate 和断电是最常见 bug——断电瞬间输出 X 比 iso_en 早一拍到达上电域，造成功能错乱。</div>
+
+<h4>唤醒时序（wake-up sequence）</h4>
+<table>
+<tr><th>拍</th><th>PMU 动作</th><th>模块/域状态</th><th>为什么这步在这</th></tr>
+<tr><td>①</td><td>合电源（switch on），等 <code>pwrok=1</code></td><td>VDD_CPU_VIRT 充电稳定</td><td>电源没稳就读写→读到不确定值；涌流也在这拍（F.3）</td></tr>
+<tr><td>②</td><td>置 <code>restore=1</code> 回填保持寄存器</td><td>主寄存器从影子 latch 恢复</td><td>撤隔离前先把内部状态恢复，否则撤隔离后输出还是乱的</td></tr>
+<tr><td>③</td><td>撤隔离 <code>iso_en=0</code></td><td>跨域输出恢复真实值</td><td>状态已就绪，输出有意义了</td></tr>
+<tr><td>④</td><td>释放复位，恢复时钟门控</td><td>模块回到功能态</td><td>复位释放要同步化（L2.9）防 recovery/removal 违例</td></tr>
+<tr><td>⑤</td><td>等 <code>wake_ack=1</code></td><td>模块声明唤醒完成</td><td>PMU 收到 ack 才能恢复喂任务</td></tr>
+</table>
+<div class="quote">顺序铁律：<b>上电稳定 → restore → 撤隔离 → 释放复位</b>。pwrok 没到就 restore，影子 latch 回填到一个还没上电的主寄存器，等于白存。</div>
+
+<h4>PG 控制器 FSM 骨架</h4>
+<pre><code><span class="cm">// 电源管理控制器: 掉电/唤醒握手状态机 (示意, 省略时钟/复位)</span>
+<span class="kw">typedef enum</span> {IDLE, FLUSH, SAVE, ISO, OFF, WAKE_WAIT, RESTORE, DEISO, RUN} state_t;
+<span class="kw">state_t</span> state;                 <span class="cm">// 枚举类型, 别用裸 reg 丢类型安全</span>
+<span class="kw">reg</span> sleep_n, save_n, iso_en, psw_off, restore, rst_n;  <span class="cm">// PMU 输出控制(均 reg)</span>
+
+<span class="kw">always</span> @(<span class="kw">posedge</span> clk) <span class="kw">begin</span>
+    <span class="kw">case</span> (state)
+        IDLE:      <span class="kw">if</span> (sleep_req) <span class="kw">begin</span> sleep_n<=<span class="num">0</span>; state<=FLUSH; <span class="kw">end</span>
+        FLUSH:     <span class="kw">if</span> (sleep_ack) <span class="kw">begin</span> save_n<=<span class="num">0</span>; state<=SAVE; <span class="kw">end</span>   <span class="cm">// 等 nsh 握手</span>
+        SAVE:      <span class="kw">begin</span> save_n<=<span class="num">1</span>; iso_en<=<span class="num">1</span>; state<=ISO; <span class="kw">end</span>        <span class="cm">// 存完再隔离</span>
+        ISO:       <span class="kw">begin</span> psw_off<=<span class="num">1</span>; state<=OFF; <span class="kw">end</span>                 <span class="cm">// 隔离到位才断电</span>
+        OFF:       <span class="kw">if</span> (wake_req)  <span class="kw">begin</span> psw_off<=<span class="num">0</span>; state<=WAKE_WAIT; <span class="kw">end</span>
+        WAKE_WAIT: <span class="kw">if</span> (pwrok)     <span class="kw">begin</span> restore<=<span class="num">1</span>; state<=RESTORE; <span class="kw">end</span> <span class="cm">// 等电源稳定</span>
+        RESTORE:   <span class="kw">begin</span> restore<=<span class="num">0</span>; iso_en<=<span class="num">0</span>; state<=DEISO; <span class="kw">end</span>  <span class="cm">// 回填完撤隔离</span>
+        DEISO:     <span class="kw">begin</span> rst_n<=<span class="num">1</span>; state<=RUN; <span class="kw">end</span>               <span class="cm">// 最后释放复位</span>
+        RUN:       <span class="kw">if</span> (wake_ack)  state<=IDLE;
+    <span class="kw">endcase</span>
+<span class="kw">end</span></code></pre>
+<p class="land">落点：这套端口与时序由<b>RTL PG 控制器实现</b>，UPF（L3.8）声明对应单元，后端照插。<code>test_mode</code> 下 PMU 强制跳过掉电、全上电（L3.7），否则扫描测不到断电域。</p>
+
+<div class="think" role="region" aria-label="思考题与提示">
+<h4>思考题</h4>
+<ol>
+  <li>掉电时把"断电"放在"隔离"之前会出什么问题？
+    <div class="hint">断电瞬间域内寄存器输出变 X，X 沿跨域输出传到上电域，上电域逻辑读到 X 功能错乱。必须先 iso_en 钳定输出再断电。</div>
+  </li>
+  <li>唤醒时为什么必须等 <code>pwrok=1</code> 才能 restore？
+    <div class="hint">pwrok=1 表示虚拟电源 VDD_CPU_VIRT 已充电稳定。提前 restore，主寄存器还没可靠供电，回填的值不确定，等于 retention 白做。</div>
+  </li>
+  <li>PG 唤醒那一拍的涌流为什么是 IR-Drop 签核重点（F.3）？
+    <div class="hint">大域上电瞬间 VDD_CPU_VIRT 电容充电，涌流可达安培级，拉低常电域 VDD 使常电域复位/功能错。所以唤醒要分段（staggered），且 pwrok 等待窗口要给电容充电留时间。</div>
+  </li>
+</ol>
+</div>
+</div>
+</section>
+
+<hr><div class="part-label">— L4 · 工艺/器件级 —</div>
+<section id="l4">
+<h2><span class="tag" style="background:var(--c04)">L4</span>工艺/器件级 · 物理极限</h2>
+<div class="layer-intro">
+<p><b>L4 解释"为什么"——为什么先进工艺下静态功耗爆炸、为什么 Vt 差一点漏电差十倍、为什么 Dennard scaling 失效后电源门控成了必选项。</b>这一层不写 RTL，但建立物理直觉后，L1~L3 的每一项优化背后的原理就清楚了。</p>
+<div class="lever-bar"><span style="color:var(--dim)">杠杆强度</span><span class="bar" style="width:80px;background:var(--c04)"></span><span style="color:var(--c04);font-weight:700">工艺决定</span></div>
+</div>
+
+<div class="item l4" id="l4-1">
+<h3><span class="num">L4.1</span>漏电机理全景 <span class="badge L4">L4</span></h3>
+<p>MOSFET 关断时并非"完全不导电"。三种主要漏电机制：</p>
+
+<table>
+<tr><th>漏电类型</th><th>符号</th><th>物理机制</th><th>随工艺趋势</th></tr>
+<tr><td><b>亚阈值漏电</b></td><td>I<sub>sub</sub></td><td>沟道未完全关断，载流子从源扩散到漏（扩散电流）</td><td>随 Vt 降低指数增长——最大项</td></tr>
+<tr><td><b>栅极隧穿漏电</b></td><td>I<sub>gate</sub></td><td>载流子量子隧穿穿过薄栅氧层</td><td>≤90nm 纯 SiO₂ 时代随 tox 减薄飙升；Hi-K/金属栅（45nm 起）后被显著压制</td></tr>
+<tr><td><b>结漏电 BTBT</b></td><td>I<sub>j</sub></td><td>漏-体反偏 PN 结的带间隧穿</td><td>随掺杂浓度升高增长</td></tr>
+<tr><td><b>GIDL</b></td><td>I<sub>gidl</sub></td><td>栅-漏交叠区高场下的带间隧穿</td><td>随 V<sub>gd</sub> 增大增长</td></tr>
+</table>
+
+<div class="card warn">
+<span class="label tip">短沟道效应：DIBL（漏致势垒降低）</span>
+<p style="margin:0 0 6px">短沟器件里漏极高电场会"渗透"抬升源端势垒，使<b>有效 Vt 随 V<sub>ds</sub> 升高而降低</b>——这就是 DIBL（Drain-Induced Barrier Lowering）。后果：关断态下 V<sub>ds</sub>≈V<sub>dd</sub> 时 Vt 被拉低，亚阈值漏电比长沟器件显著增大；这也是 L4.2 公式里 I<sub>off</sub> 仍弱依赖 V<sub>ds</sub> 的物理来源（DIBL 使 Vt 随 Vds 变）。DIBL 随工艺缩小恶化，是短沟器件漏电居高不下的主因之一，也是体偏/多 Vt 在先进节点收益变化（L4.4）的背景。</p>
+</div>
+
+<div class="card warn">
+<span class="label tip">先进工艺（≤28nm）的漏电真相</span>
+<p style="margin:0">老工艺（≥90nm）漏电占比 < 5%。纯 SiO₂ 时代（90/65nm）栅氧 tox 减薄到 ~1.5nm 时 I<sub>gate</sub> 确曾飙升至与 I<sub>sub</sub> 同量级——但 <b>45nm 起 Intel、28nm 起 TSMC 普遍引入 Hi-K/金属栅，栅漏电被显著压制</b>，先进节点漏电主导项重新回到亚阈值 I<sub>sub</sub> + GIDL + 结漏电 BTBT（因 Vt 低、高场强）。Vt 降至 ~0.3V，I<sub>off</sub> 随 Vt 指数增长。<b>结果：静态功耗从 5% 升到 30%–50%</b>，电源门控从"锦上添花"变成"没有不行"。</p>
+</div>
+</div>
+
+<div class="item l4" id="l4-2">
+<h3><span class="num">L4.2</span>Vt 指数漏电公式 <span class="badge L4">L4</span></h3>
+<p>亚阈值漏电的核心公式：</p>
+<div style="text-align:center;margin:16px 0;font-size:16px;font-family:monospace;color:var(--warn)">
+I<sub>off</sub> ∝ exp(−V<sub>th</sub> / n·V<sub>T</sub>) &nbsp;·&nbsp; (1 − exp(−V<sub>ds</sub>/V<sub>T</sub>))
+</div>
+<p>其中 V<sub>T</sub> = kT/q ≈ 26mV（常温），n ≈ 1.2–1.5（亚阈值摆幅因子）。</p>
+
+<p><b>关键推论：</b></p>
+<ul style="margin:10px 0 10px 24px">
+  <li>V<sub>th</sub> 每增加 ~60mV（n=1，理想），I<sub>off</sub> 降 10×。<b>工程上 Vt 提 100mV，漏电降约一个数量级。</b></li>
+  <li>这就是 <b>HVT vs LVT 的本质</b>：HVT 的 Vt 比 LVT 高 100–150mV，漏电低 10–30×，但速度慢 20%–40%。</li>
+  <li>温度升高 → V<sub>T</sub> 不变但迁移率降 + Vt 降低 → 漏电增大。<b>FF 工艺 + 高温是漏电最差角，签核必跑</b>（见 F.4 MCMM）。</li>
+  <li>V<sub>ds</sub> > 100mV 后 (1−exp(−V<sub>ds</sub>/V<sub>T</sub>)) ≈ 1，漏电与 V<sub>ds</sub> 无关 → 电源门控必须把 V<sub>dd</sub> 拉到接近 0 才能生效。</li>
+</ul>
+</div>
+
+<div class="item l4" id="l4-3">
+<h3><span class="num">L4.3</span>近阈值/亚阈值计算：能量甜点 <span class="badge L4">L4</span></h3>
+<p>传统数字电路工作在标称电压（如 1.0V）下，此时速度最快但能效（MIPS/mW）不是最优。</p>
+
+<div style="text-align:center;margin:16px 0;font-size:14px">
+<p><b>每操作总能量 = 动态能量 + 漏电能量</b></p>
+<p style="font-family:monospace;color:var(--accent)">E<sub>total</sub> = C·V² + I<sub>leak</sub>·V·t<sub>delay</sub></p>
+</div>
+
+<p>降 V<sub>dd</sub>：动态能量按 V² 降（好），但 t<sub>delay</sub> 急剧增加。强反相区饱和电流 ∝ (V<sub>dd</sub>−V<sub>t</sub>)²；一旦进入近/亚阈值区，驱动电流变为<b>指数</b>依赖 (V<sub>gs</sub>−V<sub>t</sub>)，延迟比平方律增长更快，漏电积分时间变长（坏）。</p>
+
+<p><b>能量甜点（Minimum Energy Point）</b>：在 V<sub>dd</sub> ≈ 0.3V–0.5V 的近阈值/亚阈值区域，动态+漏电总和达到最低。此时能效可达标称电压的 5–10×，但频率降到 MHz 级。</p>
+
+<table>
+<tr><th>工作区</th><th>V<sub>dd</sub></th><th>频率</th><th>能效</th><th>适用</th></tr>
+<tr><td>标称 Nominal</td><td>1.0V</td><td>GHz</td><td>基准 1×</td><td>高性能计算</td></tr>
+<tr><td>近阈值 Near-Vt</td><td>0.5V</td><td>100MHz</td><td>3–5×</td><td>IoT、可穿戴</td></tr>
+<tr><td>亚阈值 Sub-Vt</td><td>0.3V</td><td>1–10MHz</td><td>5–10×</td><td>传感节点、always-on</td></tr>
+</table>
+
+<div class="card warn">
+<span class="label tip">工程现实</span>
+<p style="margin:0">近阈值计算的挑战：工艺变异在低 V<sub>dd</sub> 下放大（Vt 变异 / V<sub>dd</sub> 占比变大），SRAM 在低压下 yield 骤降。工程上多用 DVFS（L1.1）动态切换而非长期驻留近阈值，或用专用近阈值 IP。</p>
+</div>
+
+<div class="think" role="region" aria-label="思考题与提示">
+<h4>思考题</h4>
+<ol>
+  <li>既然近阈值能效高 5–10×，为什么主流芯片不长期工作在 0.3V？
+    <div class="hint">频率降到 MHz 级（性能不够）+ 低压下工艺变异放大、SRAM yield 骤降。只适合 always-on 传感节点，主流计算要 GHz。</div>
+  </li>
+  <li>能量甜点处动态和漏电各占多少？为什么不是 V_dd 越低总能量越低？
+    <div class="hint">甜点处动态与漏电大致相当。V_dd 再降，动态虽继续降但 t_delay 指数增长使漏电积分能量反升，总和反弹——所以存在"甜点"而非单调下降。</div>
+  </li>
+</ol>
+</div>
+</div>
+
+<div class="item l4" id="l4-4">
+<h3><span class="num">L4.4</span>SOI / FD-SOI vs FinFET：体偏有效性 <span class="badge L4">L4</span></h3>
+<p>体偏置（L3.4）的效果极度依赖器件结构：</p>
+
+<table>
+<tr><th>工艺</th><th>体偏有效性</th><th>原因</th></tr>
+<tr><td><b>Bulk CMOS</b></td><td>中等</td><td>体接触在阱底，体偏通过阱电阻作用，效应随沟道长度缩小减弱</td></tr>
+<tr><td><b>FD-SOI</b></td><td style="color:var(--good)"><b>极强</b></td><td>超薄埋氧层(BOX)下方有背栅(back-gate)，直接控制沟道静电，RBB 可调 Vt 范围达 ±150mV——FD-SOI 最大卖点</td></tr>
+<tr><td><b>FinFET</b></td><td style="color:var(--bad)">弱</td><td>沟道被三面栅包裹，静电控制极好但体效应也弱——栅极已经几乎完全控制了沟道，体偏的额外调节空间很小</td></tr>
+</table>
+
+<p><b>工程含义</b>：FD-SOI 工艺下体偏置是强有效的低功耗武器（RBB 可省大量漏电、FBB 可临时提速），FinFET 下体偏置效果有限，主要靠 Multi-Vt + 电源门控。</p>
+</div>
+
+<div class="item l4" id="l4-5">
+<h3><span class="num">L4.5</span>Dennard Scaling 失效史 <span class="badge L4">L4</span></h3>
+<p>1974 年 Dennard 提出经典缩放定律：工艺每代缩小 S 倍，V<sub>dd</sub> 和 Vt 也缩 S 倍，则晶体管密度↑S²、速度↑S、功耗密度不变。这个定律驱动了摩尔定律黄金 30 年。</p>
+
+<p><b>≤90nm 时定律失效：</b></p>
+<ul style="margin:10px 0 10px 24px">
+  <li><b>Vt 不能再等比降</b>：Vt 降到 0.2V 以下后，I<sub>off</sub> ∝ exp(−V<sub>t</sub>/nV<sub>T</sub>) 指数爆炸——关态漏电大到不可接受。</li>
+  <li><b>V<sub>dd</sub> 降速减缓</b>：V<sub>dd</sub> 从 5V→3.3V→1.8V→1.0V 一路降，但现在停在 ~0.7V–1.0V 不再等比例缩（因为 Vt 不能再降，headroom 不够）。</li>
+  <li><b>后果</b>：晶体管密度仍在翻倍（摩尔定律继续），但每管的功耗密度不再恒定——<b>功耗密度在上升</b>。这就是"dark silicon"问题的根源：芯片上能同时开的晶体管比例越来越低。</li>
+</ul>
+
+<table>
+<tr><th>工艺节点</th><th>V<sub>dd</sub></th><th>V<sub>t</sub></th><th>I<sub>off</sub> 相对</th><th>功耗密度</th></tr>
+<tr><td>180nm</td><td>1.8V</td><td>~0.5V</td><td>1×</td><td>1×</td></tr>
+<tr><td>90nm</td><td>1.2V</td><td>~0.35V</td><td>~10×</td><td>~1.5×</td></tr>
+<tr><td>45nm</td><td>1.0V</td><td>~0.3V</td><td>~100×</td><td>~2×</td></tr>
+<tr><td>28nm</td><td>0.9V</td><td>~0.28V</td><td>~300×</td><td>~3×</td></tr>
+<tr><td>7nm (FinFET)</td><td>0.7V</td><td>~0.2V</td><td>FinFET 三面栅抑制亚阈值漏电</td><td>功耗密度上升趋势被缓解</td></tr>
+</table>
+
+<div class="card warn">
+<span class="label tip">Dennard 失效对低功耗设计的影响</span>
+<p style="margin:0">Dennard scaling 失效意味着：<b>你不能靠工艺进步"自动省电"了。</b>每一代工艺晶体管更多、漏电更大、功耗密度更高。低功耗设计从"锦上添花"变成了<b>芯片能不能用的前提条件</b>。这就是为什么电源门控（L1.3/L3.1）、多 Vt（L3.3）、DVFS（L1.1）从 optional 变成了 mandatory。</p>
+</div>
+
+<div class="think" role="region" aria-label="思考题与提示">
+<h4>思考题</h4>
+<ol>
+  <li>晶体管密度每代翻倍，若 Dennard 仍成立，功耗密度该怎样？失效后又怎样？
+    <div class="hint">Dennard 成立时密度↑S²但每管功耗↓S²→功耗密度恒定；失效后 Vdd/Vt 不再等比降，每管功耗降不动，密度翻倍→功耗密度上升。</div>
+  </li>
+  <li>"dark silicon"和低功耗设计是什么关系？
+    <div class="hint">功耗密度上升使整片全开会爆功耗/散热，只能让一部分晶体管"暗"着（不开）。低功耗手段（PG/DVFS/多Vt）正是为了在功耗预算内"点亮"尽可能多的硅。</div>
+  </li>
+</ol>
+</div>
+</div>
+
+<div class="item l4" id="l4-6">
+<h3><span class="num">L4.6</span>老化与工艺变异：功耗-可靠性协同 <span class="badge L4">L4</span></h3>
+<p class="why">为什么：先进工艺下，漏电不只是"出厂多大就多大"——它随<b>老化</b>（使用时间）和<b>工艺变异</b>（片间/片内随机）漂移。签核只按标称漏电算会乐观：老化后漏电上升、变异使部分芯片漏电远超均值。功耗与可靠性必须协同优化。</p>
+<p class="how">怎么做：</p>
+<ul>
+  <li><b>老化机理</b>：① <b>NBTI/PBTI</b>（负/正偏置温度不稳定性）——PMOS/NMOS长期加偏置使栅氧界面产生陷阱，Vt 随时间上升（温度/电压应力加速），速度降、漏电也随之变化；② <b>HCI</b>（热载流子注入）——开关瞬间高能载流子注入栅氧，同样推高 Vt。老化使 Vt↑→亚阈值漏电降但速度退化，<b>漏电与速度朝相反方向漂移</b>，签核要按"老化末期"留余量。</li>
+  <li><b>功耗-老化耦合</b>：高压高温既加速老化又增大漏电——DVFS 高压档是老化热点；反之降 V<sub>dd</sub> 既省动态功耗又缓老化。低功耗设计（降压/PG）天然减缓老化，是功耗-可靠性的双赢。</li>
+  <li><b>工艺变异（process variation）</b>：片间全局变异（FF/SS 角）+ 片内随机变异（Vt 逐管波动，先进节点 σVt 大）。变异使漏电呈对数正态分布——<b>少数"高漏电管"贡献绝大部分漏电</b>（长尾），均值低估了最差芯片。</li>
+  <li><b>统计漏电分析（Monte Carlo）</b>：对每管按 σVt 采样，跑 N 次统计总漏电分布，取高百分位（如 99%）作为签核上限——而非按标称值。这是先进节点漏电签核的标准做法（F.4 MCMM 含高漏角）。</li>
+</ul>
+<p class="land">落点：器件/工艺级，RTL 不直接管；但要知道签核必须含<b>老化末期 + 工艺变异高百分位</b>漏电角，否则量产良率/续航被漏电长尾打穿。降 V<sub>dd</sub>/PG 是功耗-可靠性协同的抓手。</p>
+<div class="quote">低功耗与可靠性同向：降压、PG、降频既省功耗又减缓 NBTI/HCI 老化。设计高功耗余量的"暴力高压"方案，往往也是老化最快、漏电漂移最大的方案。</div>
+</div>
+</section>
+
+<hr><div class="part-label">— Flow · 功耗管理流程 —</div>
+<section id="flow">
+<h2><span class="tag" style="background:var(--c05)">FLOW</span>功耗管理流程 · 闭环签核</h2>
+<div class="layer-intro">
+<p><b>各层的省电手段都需要在流程里量化验证。</b>从预算分配到阶段估计，从门级仿真到 PTPX 签核，从 IR-Drop 到漏电多 corner，形成"设计→验证→反馈→签核"的闭环。</p>
+<div class="lever-bar"><span style="color:var(--dim)">不是杠杆而是尺子</span><span class="bar" style="width:120px;background:var(--c05)"></span><span style="color:var(--c05);font-weight:700">量化验证</span></div>
+</div>
+
+<div class="item flow" id="f-1">
+<h3><span class="num">F.1</span>功耗预算与阶段精度递进 <span class="badge FLOW">FLOW</span></h3>
+<p>功耗预算随设计阶段逐级细化，精度递进：</p>
+
+<table>
+<tr><th>阶段</th><th>输入</th><th>方法</th><th>精度</th><th>用途</th></tr>
+<tr><td>Spec / Feasibility</td><td>功能规格、工艺选择</td><td>Spreadsheet 模型、经验公式、IP 数据表</td><td>±50%</td><td>可行性判断、工艺选型</td></tr>
+<tr><td>RTL 估算</td><td>RTL + 综合库</td><td>DC compile_ultra -power、activity factor 默认</td><td>±30%</td><td>RTL 优化方向、模块级预算分配</td></tr>
+<tr><td>综合后</td><td>门级网表 + 约束</td><td>DC report_power（无 SDF，activity 仍估算）</td><td>±20%</td><td>确认综合方向正确</td></tr>
+<tr><td>门级签核</td><td>门级网表 + SDF + VCD/FSDB</td><td>PTPX / PrimePower 反标功耗</td><td>±10%</td><td>流片签核</td></tr>
+</table>
+
+<div class="card warn">
+<span class="label tip">核心认知</span>
+<p style="margin:0">RTL 仿真分析功耗纯属"心理安慰"——RTL 没有 std cell、没有真实电容/翻转负载，工具只能用默认 activity factor 估。<b>流片签核必须基于：门级网表 + SDF 反标（真实延迟）+ 真实 VCD/FSDB（真实翻转率）。</b></p>
+</div>
+
+<h4>RTL 功耗估算工具链</h4>
+<p>RTL 阶段虽精度有限（±30%），但能<b>早定位、早优化</b>，是模块级预算分配和架构权衡的依据。关键在"翻转率从哪来"——默认 activity factor 不可信，要靠真实翻转率文件：</p>
+<ul>
+  <li><b>SAIF / FSDB 翻转率</b>：仿真时 dump 出每个信号的翻转次数/概率（SAIF = Switching Activity Interchange Format）。<b>RTL 仿真产 SAIF → 喂给功耗工具</b>，比默认 activity factor 准一个量级。门级用 FSDB/VCD 同理。</li>
+  <li><b>PowerArtist（Ansys/Synopsys）</b>：RTL 功耗分析主力，读 RTL + SAIF，按 net/clock-domain 排序定位翻转热点，<b>在 RTL 阶段就报"哪个时钟没门控、哪条总线翻转过高"</b>，比等门级才发现早几个迭代。</li>
+  <li><b>Joules（Cadence）</b>：RTL 功耗估算，结合综合映射估算门级功耗，用于早期预算与功耗回归（regression）监控——每个 RTL 提交跑一次，功耗涨了立刻报警。</li>
+  <li><b>DC compile_ultra -power / report_power</b>：综合器自带，用 SAIF 反标做门级前估算，精度居中。</li>
+</ul>
+<p class="land">RTL 落点：仿真加 <code>$set_toggle_region</code>/<code>+dump_saif</code> 产 SAIF；PowerArtist/Joules 按 net 排序定位热点；每个 PR 跑功耗回归。门级签核仍靠 PTPX/PrimePower（F.2）。</p>
+
+<div class="card">
+<span class="label tip">功耗 CI 回归（power regression in CI）</span>
+<p style="margin:0">把功耗估算挂进 CI：每个 PR/提交自动跑 RTL 功耗回归（Joules/PowerArtist + 代表性 SAIF），<b>对比基线报告总功耗与 top-N net 翻转率</b>，超阈值（如 +5%）即标红阻断合入——像回归测试守功能一样守功耗。要点：① 用<b>固定代表性用例</b>（不能随机）保证可比；② 同时报总功耗和热点 net，定位回归点；③ RTL 精度有限（±30%），CI 守的是<b>相对趋势</b>（涨没涨），绝对值留给门级签核（F.2）。</p>
+</div>
+</div>
+
+<div class="item flow" id="f-2">
+<h3><span class="num">F.2</span>门级仿真与 PTPX 签核 <span class="badge FLOW">FLOW</span></h3>
+<p class="why">为什么：门级功耗签核是流片前的"最终裁判"。L2 省的电（ICG、隔离、FSM gray）必须在这份报告里量化验证。</p>
+
+<h4>两个必须跑的波形</h4>
+<table>
+<tr><th>用例</th><th>目的</th><th>后端用途</th></tr>
+<tr><td><b>WORST</b>（最大翻转）</td><td>拉满 α，估功耗上限、IR-Drop 峰值</td><td>电源网络裕量、电迁移</td></tr>
+<tr><td><b>TYPICAL</b>（典型场景）</td><td>真实工作模式平均功耗</td><td>电池续航、热设计</td></tr>
+</table>
+<div class="quote">只跑功能 case 给后端是常见错误：功能 case 翻转率不代表真实应用，反标出的功耗报告全是废纸。</div>
+
+<h4>DUT 复用策略</h4>
+<ul style="margin:10px 0 10px 24px">
+  <li>DUT 复用 L2 的 good_gating 等模块，门级仿真时把 RTL <code>.v</code> 换成综合后网表（模块名相同，<b>tb 不改一行</b>）</li>
+  <li>用例靠编译宏切换：默认 <code>TYPICAL</code>；加 <code>+define+WORST</code> 跑最大翻转</li>
+  <li>dump：默认 VCD；加 <code>+define+DUMP_FSDB</code>（VCS）dump FSDB 给 PTPX</li>
+</ul>
+
+<h4>命令速查</h4>
+<pre><code><span class="cm"># RTL 功能验证 (典型 / 最大翻转)</span>
+iverilog -g2012 ../02_clock_gating/good_gating.v tb_gate_level.v -o gl.vvp && vvp gl.vvp
+iverilog -g2012 -DWORST ... -o glw.vvp && vvp glw.vvp
+
+<span class="cm"># 门级仿真 (VCS + SDF 反标)</span>
+vcs -sdf typ:tb_gate_level.dut:good_gating.sdf -DWORST +define+DUMP_FSDB \
+    std_cell.v good_gating.v.syn.v tb_gate_level.v
+./simv   <span class="cm"># 产出 gate_level.fsdb</span>
+
+<span class="cm"># PTPX 功耗反标</span>
+pt_shell -f ptpx.tcl   <span class="cm"># → report_power → power_WORST.rpt</span></code></pre>
+</div>
+
+<div class="item flow" id="f-2-1">
+<h3><span class="num">F.2.1</span>功耗测量方法论：平均 / 瞬时 / 峰值 <span class="badge FLOW">FLOW</span></h3>
+<p class="why">为什么：PTPX 算出的一个 mW 数字本身没有意义——必须知道它代表<b>什么时间尺度的功耗</b>。同一份仿真，取不同统计窗口会得到差别巨大的数字，用途也完全不同。给错语义，电池续航和 IR-Drop 签核都会出错。</p>
+
+<table>
+<tr><th>功耗语义</th><th>定义</th><th>用途</th><th>取值方式</th></tr>
+<tr><td><b>平均功耗</b></td><td>整个仿真窗口总能量 ÷ 时间</td><td>电池续航、热设计平均温升</td><td>PTPX <code>report_power</code> 默认值；长仿真窗口</td></tr>
+<tr><td><b>瞬时 / 滑动平均</b></td><td>短时间窗（μs~ms）内的平均</td><td>热设计（芯片热容平滑，看 ms~s 窗）</td><td><code>report_power -time_window</code> 滑窗</td></tr>
+<tr><td><b>峰值功耗</b></td><td>最坏 cycle / 最坏短窗的功耗</td><td>IR-Drop、电迁移、电源网络裕量</td><td>逐 cycle 功耗波形找最大；Redhawk/Voltus 瞬时分析</td></tr>
+</table>
+
+<h4>时间窗决定数字</h4>
+<ul style="margin:10px 0 10px 24px">
+  <li><b>短窗捕峰值</b>：复位瞬间/PG 唤醒那一拍 di/dt 极大，短窗能抓到尖峰 → 给 IR-Drop。</li>
+  <li><b>长窗平成平均</b>：把空闲段、门控段一起平均进去 → 给续航。</li>
+  <li>同一个 WORST 仿真，1-cycle 峰值可能是全程平均的 10×。<b>报告必须标注窗口</b>，否则数字不可比。</li>
+</ul>
+
+<h4>翻转率（toggle）怎么来</h4>
+<p>门级功耗 = Σ(每 net 翻转次数 × 该 net 电容 × V²) ÷ 时间。翻转率从 VCD/FSDB 按时间窗统计：<b>长仿真可降采样</b>（每隔 N cycle 记一次 toggle），但必须声明采样率——否则平均功耗算错（回扣 F.5 的"采样率"交接项）。</p>
+
+<div class="quote">同一次门级仿真产出<b>两种数字</b>：PTPX <code>report_power</code> 给平均（续航用），Redhawk 吃瞬时功耗波形给 IR-Drop（裕量用）。<b>别用平均功耗去签 IR-Drop</b>——平均会抹平尖峰，让电源网络看似有余量实则过冲。</div>
+
+<div class="think" role="region" aria-label="思考题与提示">
+<h4>思考题</h4>
+<ol>
+  <li>为什么用平均功耗签 IR-Drop 会"漏检"？
+    <div class="hint">IR-Drop 看的是瞬时 di/dt 尖峰（复位/唤醒那一拍），平均把尖峰摊平到整个窗口，峰值被严重低估。</div>
+  </li>
+  <li>TYPICAL 用例的瞬时峰值可能比 WORST 的平均值还高，对吗？
+    <div class="hint">可能。WORST 平均高，但 TYPICAL 里某个 burst 拍的瞬时峰值若超过 WORST 平均，热/IR 仍要看 TYPICAL 的尖峰。两者不可互相替代。</div>
+  </li>
+</ol>
+</div>
+</div>
+
+<div class="item flow" id="f-3">
+<h3><span class="num">F.3</span>IR-Drop 签核 <span class="badge FLOW">FLOW</span></h3>
+<p class="why">为什么：L2.9 的复位树 di/dt、L1.3 的电源域唤醒涌流——最终都要在 IR-Drop 分析里验证是否造成功能失效。</p>
+
+<p class="how">关键场景：</p>
+<ul style="margin:10px 0 10px 24px">
+  <li><b>复位瞬间</b>：海量 FF 同时翻转 → 瞬时 di/dt 极大 → 电源网络动态压降可能让某些 FF 复位失效。</li>
+  <li><b>PG 唤醒涌流</b>：大域上电瞬间虚拟 V<sub>vdd</sub> 电容充电 → 涌流可达安培级 → 常电域 V<sub>dd</sub> 被拉低 → 常电域复位或功能错。</li>
+  <li><b>时钟树同时翻转</b>：全片时钟 buffer 在同一沿翻转 → 这是芯片最大单一 di/dt 来源。</li>
+</ul>
+
+<p>工具：Redhawk (Synopsys) / Voltus (Cadence)，需要门级网表 + SDF + 功耗波形。</p>
+
+<h4>缓解手段（返回 L1/L2）</h4>
+<ul style="margin:10px 0 10px 24px">
+  <li>分段复位 / 分段唤醒（L1.3 的 staggered wakeup）</li>
+  <li>CTS 平衡复位/时钟扇出（L2.9）</li>
+  <li>电源网络裕量设计——按 WORST 功耗的 1.2× 做 IR 预算</li>
+</ul>
+</div>
+
+<div class="item flow" id="f-4">
+<h3><span class="num">F.4</span>漏电签核与 MCMM <span class="badge FLOW">FLOW</span></h3>
+<p class="why">为什么：漏电对 PVT corner 极度敏感——高温高漏角（FF/125°C/高 V<sub>dd</sub>）的漏电可达低温低漏角（SS/−40°C/低 V<sub>dd</sub>）的 10–50 倍。必须多 corner 覆盖。</p>
+
+<h4>MCMM（Multi-Corner Multi-Mode）漏电签核</h4>
+<table>
+<tr><th>Corner</th><th>温度</th><th>V<sub>dd</sub></th><th>漏电</th><th>目的</th></tr>
+<tr><td>FF / 125°C / 1.1V</td><td>高温</td><td>高压</td><td style="color:var(--bad)"><b>最大漏电</b></td><td>热设计、电池待机最差</td></tr>
+<tr><td>SS / −40°C / 0.9V</td><td>低温</td><td>低压</td><td>最小漏电</td><td>参考基准</td></tr>
+<tr><td>FF / 0°C / 1.1V</td><td>低温</td><td>高压</td><td>中</td><td>Hold time 最差 + 漏电中等</td></tr>
+</table>
+
+<p>PTPX/PrimePower 命令：</p>
+<pre><code><span class="cm"># 漏电报告（无 VCD，纯静态功耗）</span>
+read_parasitics -format SPEF <span class="str">design.spef</span>
+report_leakage_power -corners {ff_125_1v1 ss_m40_0v9 ff_0_1v1}
+
+<span class="cm"># 总功耗报告（含动态反标）</span>
+read_vcd -strip_path tb/dut <span class="str">gate_level.vcd</span>
+report_power -verbose -nosplit > power_full.rpt</code></pre>
+</div>
+
+<div class="item flow" id="f-5">
+<h3><span class="num">F.5</span>PA 交接清单 <span class="badge FLOW">FLOW</span></h3>
+<p>交给后端/功耗组时<b>必须</b>随波形附上：</p>
+<ul class="checklist">
+  <li><b>测试用例名称</b>：如 <code>AI_benchmark</code>/<code>Video_playback</code>/<code>Standby</code>——PTPX 按 VCD 反标，给错场景报告就错</li>
+  <li><b>波形格式</b>：FSDB（VCS）优先；VCD 次之（体积大、速度慢）</li>
+  <li><b>作用域 scope</b>：<code>tb_gate_level.dut</code>，否则 PTPX 把 tb 信号也算进去</li>
+  <li><b>SDF 工艺角</b>：typ / worst / best，标明反标用哪个</li>
+  <li><b>门控是否生效</b>：附 <code>report_clock_gating</code> 摘要</li>
+  <li><b>运行时长/采样率</b>：长仿真可降采样但要说明，否则平均功耗算错</li>
+  <li><b>多 corner 覆盖</b>：漏电签核的 MCMM corner 列表</li>
+</ul>
+
+<div class="think" role="region" aria-label="思考题与提示">
+<h4>思考题</h4>
+<ol>
+  <li>为什么 TYPICAL 用例的平均功耗可能比 WORST 低一个数量级？
+    <div class="hint">TYPICAL 含空闲段，门控生效使 α 大幅下降；WORST 持续拉满翻转率。</div>
+  </li>
+  <li>给 PA 的 VCD scope 写成 <code>tb_gate_level</code>（含 tb），功耗报告会怎么偏？
+    <div class="hint">把 tb 驱动翻转算进 DUT，功耗偏高且无意义，scope 必须精确到 DUT 实例。</div>
+  </li>
+  <li>为什么漏电签核必须跑高温 corner（FF/125°C）？
+    <div class="hint">温度升高→Vt 降低→I<sub>off</sub> 指数增长（L4.2），125°C 漏电可达 25°C 的 5–10 倍。</div>
+  </li>
+</ol>
+</div>
+</div>
+
+<div class="item flow" id="f-6">
+<h3><span class="num">F.6</span>功耗调试方法论与 ECO 流程 <span class="badge FLOW">FLOW</span></h3>
+<p class="why">为什么：签核报告说"功耗超标"，但超标在哪？是某个没门控的时钟、某条疯狂翻转的总线、还是漏电长尾？没有方法论就只会盲改。功耗调试要<b>层级分解</b>定位热点，再用 ECO 精准修。</p>
+<p class="how">怎么做——层级分解定位翻转热点：</p>
+<ul>
+  <li><b>先分动态/静态</b>：<code>report_power</code> 分 dynamic vs leakage。静态超标→漏电手段（多 Vt/PG/体偏，L3.3/L3.4）；动态超标→翻转手段（ICG/隔离/总线编码，L2）。</li>
+  <li><b>动态按 clock-domain / module 分解</b>：哪个时钟域占大头？哪个模块翻转率最高？<code>report_power -hierarchy</code> / PowerArtist 按 net 排序，定位到"那个没门控的时钟"或"那条每拍全翻的总线"。</li>
+  <li><b>按 net 类型分</b>：时钟 net、数据 net、组合 glue 各占多少。时钟 net 占比高→优先补 ICG；组合 glue 高→查毛刺/长组合链（L2.6）。</li>
+  <li><b>对比基线</b>：和"已知良好"的版本比 net 翻转率，涨了的 net 就是回归引入的热点——功耗回归（每个 PR 跑 Joules/PowerArtist）的目的。</li>
+</ul>
+<h4>功耗 ECO（综合后修复）</h4>
+<p>签核发现功耗违例后，<b>不必重跑综合</b>，用 ECO 精准局部修：</p>
+<ul>
+  <li><b>补 ICG</b>：某时钟漏门控→ECO 插入 ICG 单元（最常见、收益最大）。</li>
+  <li><b>换 Vt</b>：非关键路径 cell 换 HVT 降漏电（ECO 换 cell，不改逻辑）。</li>
+  <li><b>插 isolation/操作数隔离</b>：ECO 在边界插隔离单元掐灭无用翻转。</li>
+  <li><b>修毛刺</b>：长组合链 ECO 插缓冲/重定时截断毛刺传播。</li>
+</ul>
+<p class="land">落点：<code>report_power -hierarchy/-net</code> + PowerArtist 定位 → ECO 局部修 → 增量综合/等价性检查验证功能不变 → 重跑签核确认达标。</p>
+</div>
+
+<div class="item flow" id="f-7">
+<h3><span class="num">F.7</span>硅后功耗测量与前/后硅校验 <span class="badge FLOW">FLOW</span></h3>
+<p class="why">为什么：前硅（仿真/签核）的功耗是<b>估算</b>——模型误差、SAIF 不全、corner 覆盖不全。流片回来必须实测，并用实测反校准前硅模型，否则下一代估算继续偏。</p>
+<p class="how">怎么做：</p>
+<ul>
+  <li><b>硅后测量手段</b>：① 板级——串联小电阻测压降 / 电源管理芯片 PMIC 读数，测整芯片/每路电源电流，得平均功耗；② 片上传感器——内置环形振荡器/热传感器/电流监测，测瞬时功耗与热点温度；③ 专测 PAD——关键电源域拉出专测脚精密测量。</li>
+  <li><b>测什么</b>：各睡眠态漏电（Standby/Deep sleep）、各工作模式平均功耗、峰值瞬时功耗（IR-Drop 验证）、热点温度分布。</li>
+  <li><b>前/后硅校验（correlation）</b>：把硅后实测与签核估算对比——偏差大就回查模型（漏电模型、翻转率假设、corner 覆盖），<b>用实测修正前硅模型</b>，使下一代估算精度收敛。常见偏差源：SAIF 翻转率不代表真实应用、漏电模型在高漏角偏乐观、IR-Drop 未建模。</li>
+  <li><b>老化工况跟踪</b>：长期老化板上跑数千小时，测漏电随时间漂移，校验 L4.6 老化模型。</li>
+</ul>
+<p class="land">落点：硅后由测试/产品工程负责，设计方提供测量用例与传感器；前/后硅校验闭环让签核模型逐代收敛——这是"签核可信"的最终背书。</p>
+</div>
+</section>
+
+<hr><div class="part-label">— 存储器低功耗专章 —</div>
+<section id="sram">
+<h2><span class="tag" style="background:var(--accent)">MEM</span>存储器低功耗专章 · 单芯片最大功耗户</h2>
+<div class="layer-intro">
+<p><b>SRAM/Memory 往往是单芯片最大的动态功耗与漏电来源</b>——大电容、高活动率、且片上容量随工艺缩小只增不减。它跨 L1（存储架构策略，<a style="color:var(--c01)"  href="#l1-6">L1.6</a>）和 L3（物理实现，<a style="color:var(--c03)"  href="#l3-5">L3.5</a>）两层——<b>L3.5 只讲 SRAM 与通用 PG 的机制差异</b>，完整的<b>策略→物理→RTL 接口→编译器选项</b>一条龙在本专章讲清，避免与 L3.5 重复。</p>
+<p class="dim" style="margin:6px 0"><b>范围说明</b>：本章聚焦<b>片上 SRAM/RegFile</b>（SoC 内置存储的主战场）。片外 <b>LPDDR/DRAM</b> 的低功耗态（self-refresh、partial-array self-refresh、PD/PSM 频率档、deep power-down）是另一套以 DDR 控制器 PHY 为主的功耗体系，接口功耗（VTT 终止、ODT、动态自刷新刷新率）与片上 SRAM 机理差异大，超出本章范围，需查 JEDEC LPDDR 规格与 DDR-PHY 功耗手册。</p>
+<div class="lever-bar"><span style="color:var(--dim)">杠杆强度</span><span class="bar" style="width:150px;background:var(--accent)"></span><span style="color:var(--accent);font-weight:700">高（存储常占片上动态 30%–50%）</span></div>
+</div>
+
+<div class="card warn">
+<span class="label tip">先认清存储器功耗结构</span>
+<p style="margin:0 0 8px">单块 SRAM 的功耗分四块，对症下药：</p>
+<table style="margin:0">
+<tr><th>功耗项</th><th>来源</th><th>主攻手段</th></tr>
+<tr><td><b>读/写动态功耗</b></td><td>字线翻转 + 位线充放电 + 灵敏放</td><td>读写屏蔽、banking 降低单块活动电容、idle 时片选/时钟门控</td></tr>
+<tr><td><b>空闲动态功耗</b></td><td>不访问时字线/外围仍随时钟翻转</td><td>memory gating（idle 关时钟/CS）、睡眠模式</td></tr>
+<tr><td><b>漏电</b></td><td>cell 晶体管亚阈值漏电（容量越大漏越多）</td><td>retention（V_ret 降压保持）、bank power-down、PG</td></tr>
+<tr><td><b>直通/峰值</b></td><td>读放大器瞬时电流</td><td>分 bank 错峰、限流（呼应 F.3 IR-Drop）</td></tr>
+</table>
+</div>
+
+<div class="item mem" id="m-1">
+<h3><span class="num">M.1</span>Memory Gating：idle 时让存储器静止 <span class="badge MEM">MEM</span></h3>
+<p class="why">为什么：SRAM 外围（地址译码、字线驱动、灵敏放）在<b>不访问时仍随输入地址/时钟翻转</b>。一块大 SRAM idle 一拍仍耗正常访问功耗的 30%–60%。把它门控住，省的是这堆"空转"翻转。</p>
+<p class="how">怎么做（三个层次，从粗到细）：</p>
+<ul>
+  <li><b>片选门控 CS gating</b>：idle 时 <code>CS_n=1</code>，整个 SRAM 外围停转，仅 cell 阵列保持。最省外围动态功耗。</li>
+  <li><b>时钟门控 CK gating</b>：同步 SRAM 的时钟用 ICG 门控（L2.1 手法套到存储器时钟上），idle 时不喂时钟。注意门控时钟切换点要落在<b>无访问周期</b>，避免截断在途读。</li>
+  <li><b>地址隔离</b>：idle 时把地址输入钳到稳定值（或寄存住），避免地址总线抖动驱动译码树空翻——存储器的"操作数隔离"。</li>
+</ul>
+<pre><code><span class="cm">// 存储器 idle 门控: 访问使能才喂 CS 和时钟, 否则地址也钳住</span>
+<span class="kw">wire</span> mem_active = (cs_en && (rd_req || wr_req));
+<span class="kw">assign</span> sram_csn = mem_active ? <span class="num">1'b0</span> : <span class="num">1'b1</span>;     <span class="cm">// idle 不选片, 外围停转</span>
+<span class="kw">assign</span> sram_clk = mem_active ? clk : <span class="num">1'b0</span>;       <span class="cm">// idle 不喂时钟 (同步 SRAM)</span>
+<span class="kw">assign</span> sram_addr = mem_active ? raddr : <span class="num">'0</span>;        <span class="cm">// idle 地址钳 0, 译码树不抖</span></code></pre>
+<p class="land">RTL 落点：存储器控制器 FSM 加 idle 判定，输出 CS/CK 门控与地址钳位。注意 CS gating 后<b>首次访问有唤醒延迟</b>（外围重新就绪 1–2 拍），流水线要留 bubble 或提前预激活。</p>
+</div>
+
+<div class="item mem" id="m-2">
+<h3><span class="num">M.2</span>Retention SRAM：降压保持数据 <span class="badge MEM">MEM</span></h3>
+<p class="why">为什么：长期只存不读的 SRAM（配置表、参考帧、固件缓存），漏电占大头。把 V<sub>dd</sub> 从工作电压降到数据保持电压 V<sub>ret</sub>（约 0.4V–0.6V，< 工作电压），cell 数据不丢但漏电大降（亚阈值漏电强依赖 V<sub>dd</sub>）。<b>这是 L3.5 降压保持的存储器版</b>，区别在 retention SRAM 由编译器原生支持。</p>
+<p class="how">怎么做：</p>
+<ul>
+  <li>选用编译器的 <b>retention 视图</b>：提供独立 V<sub>ret</sub> 供电脚（工作态 V<sub>ret</sub>=V<sub>dd</sub>，保持态 V<sub>ret</sub> 降到保持电压，V<sub>dd</sub> 可关）。</li>
+  <li>控制器 FSM：进保持态前停止访问 → 降到 V<sub>ret</sub> → 唤醒时先恢复 V<sub>dd</sub> 等稳定 → 恢复访问。<b>时序同 L3.9 PG 握手</b>，只是这里"断电"换成"降压"。</li>
+  <li>retention 期间<b>不能读写</b>（电压太低读放不工作），只能等唤醒后访问——比 bank power-down 唤醒慢，但比完全 PG 唤醒快（数据在）。</li>
+</ul>
+<table>
+<tr><th>保持态类型</th><th>电压</th><th>数据保留</th><th>漏电</th><th>唤醒延迟</th></tr>
+<tr><td>正常工作</td><td>V<sub>dd</sub></td><td>是</td><td>高</td><td>0</td></tr>
+<tr><td>Sleep（字线/读放关）</td><td>V<sub>dd</sub></td><td>是</td><td>中高（仅外围关，cell 仍满压漏电）</td><td>1–2 拍</td></tr>
+<tr><td>Retention（V<sub>ret</sub>）</td><td>V<sub>ret</sub>（≈0.5V）</td><td><b>是</b></td><td>中低（降 5–10×）</td><td>μs（电压恢复）</td></tr>
+<tr><td>Power-down（PG）</td><td>0</td><td><b>否</b></td><td>≈0</td><td>ms（需重载）</td></tr>
+</table>
+</div>
+
+<div class="item mem" id="m-3">
+<h3><span class="num">M.3</span>Bank Power-down：不用的 bank 直接掉电 <span class="badge MEM">MEM</span></h3>
+<p class="why">为什么：大容量存储不必整体供电。按访问局部性把存储拆成多个 bank，<b>当前不用的 bank 直接 power gate</b>（漏电≈0）或降 retention。视频解码的参考帧 bank、缓存中冷数据 bank 是典型对象（见案例 L1.6）。</p>
+<p class="how">怎么做：</p>
+<ul>
+  <li><b>banking 粒度权衡</b>：bank 越多越能精细掉电，但每 bank 独立供电/译码带来面积与控制开销。典型 2–8 bank，按访问局部性划。</li>
+  <li><b>每 bank 独立电源域</b>：UPF 为可掉电 bank 单独建 power domain + power switch（L3.8 手法）。掉电前 isolation（L3.9 握手），防 bank 输出 X 污染总线。</li>
+  <li><b>唤醒预取</b>：bank 掉电唤醒有 ms 级延迟，访问前要预判提前唤醒，否则首访问 miss 卡死流水。</li>
+</ul>
+<div class="quote">banking 是 L1.6 存储架构策略的物理落地：L1 定"拆几个 bank、哪些可掉电"，M.3 负责每 bank 独立电源域 + 掉电唤醒握手。两者是策略/实现关系，别在 L1.6 重复讲物理。</div>
+</div>
+
+<div class="item mem" id="m-4">
+<h3><span class="num">M.4</span>读写屏蔽：写不翻、少读改写 <span class="badge MEM">MEM</span></h3>
+<p class="why">为什么：SRAM 写操作要拉位线充放电，是单拍最大动态功耗来源之一。整字写入时未更新字节其实不必写，但若没有屏蔽就得"读-改-写"三拍全翻。</p>
+<p class="how">怎么做：</p>
+<ul>
+  <li><b>字节写屏蔽 BWEM/BWE</b>：编译器提供字节写使能脚，只写被改字节，其余字节位线不翻。一个 32-bit 字只改 1 字节时，写功耗降 ~75%。</li>
+  <li><b>写使能门控</b>：同地址同数据不写（比较器判断 data/addr 未变则 WEn 拉高跳过）——存储器版的"握手防翻"（L2.5）。</li>
+  <li><b>避免读改写</b>：架构上保证写整字对齐（软件配合），少触发部分写；确需部分写时优先用字节屏蔽而非软件读改写。</li>
+  <li><b>读屏蔽/不读闲数据</b>：连续读同一地址时门控读使能，避免重复读放大器电流。</li>
+</ul>
+<pre><code><span class="cm">// 字节写屏蔽: 只翻被改字节, 其余字节位线保持不充放电</span>
+<span class="kw">assign</span> sram_wen = |bwe;                          <span class="cm">// 任一字节要写才整体 WEn</span>
+<span class="kw">assign</span> sram_bwem = ~bwe;                         <span class="cm">// 低有效字节屏蔽 (编译器约定)</span>
+<span class="cm">// bwe=4'b0010 时只写 byte[1], 其余位线不动 → 写功耗大幅降</span></code></pre>
+<p class="land">RTL 落点：存储器控制器按总线 WSTRB（L2.5）生成 bwe，对接编译器 BWEM 脚。软件保证不对齐写时走读改写回退。</p>
+</div>
+
+<div class="item mem" id="m-5">
+<h3><span class="num">M.5</span>编译器选项：area vs power 的出厂选择 <span class="badge MEM">MEM</span></h3>
+<p class="why">为什么：同一容量，memory compiler 能编出多种视图——单口/双口、低功耗/高密度/高速、带不带 retention/sleep。RTL 之前<b>选视图</b>就是一次大杠杆，选错再优化 RTL 也补不回。</p>
+<table>
+<tr><th>选项</th><th>权衡</th><th>选型建议</th></tr>
+<tr><td>单口 vs 双口</td><td>双口面积大 ~1.6×、漏电高，但可同时读写</td><td>无并发读写需求一律单口</td></tr>
+<tr><td>低功耗 vs 高密度</td><td>低功耗外围门控多、漏电低但面积略大；高密度面积小漏电大</td><td>大容量/长期上电选低功耗；临时缓冲选高密度</td></tr>
+<tr><td>retention / sleep 视图</td><td>带 retention 脚面积增 ~5%–10%，但可降压保持</td><td>需长期保持数据且频繁空闲 → retention；用完即弃 → 普通</td></tr>
+<tr><td>分块（mux/扇出）</td><td>字线/位线分块降低单块活动电容，省动态功耗增面积</td><td>高活动率大块 SRAM 分块收益明显</td></tr>
+</table>
+<p class="land">落点：选型在 RTL 前的 IP 规划阶段定，由架构师/SoC 集成与 memory compiler 交互；RTL 工程师拿到的是已选视图的实例，但要知道<b>视图名带 low-power/retention 才能配相应控制器 FSM</b>。</p>
+</div>
+
+<div class="item mem" id="m-6">
+<h3><span class="num">M.6</span>Register File vs SRAM：小容量用哪个 <span class="badge MEM">MEM</span></h3>
+<p class="why">为什么：几十~几百 bit 的存储需求，可以用寄存器堆（regfile）也可以用小块 SRAM，功耗/面积/速度差异大，选错白亏。</p>
+<table>
+<tr><th>维度</th><th>Register File</th><th>小 SRAM</th></tr>
+<tr><td>容量甜点</td><td>&lt; 1K bit（几十~几百 bit 最佳）</td><td>&gt; 1K bit</td></tr>
+<tr><td>速度</td><td>快（1 拍直读，组合可出）</td><td>慢（1 拍寄存读，或流水）</td></tr>
+<tr><td>动态功耗</td><td>随内容翻转，<b>可随手 ICG 门控</b>（L2.1）</td><td>访问功耗集中，但 idle 仍耗外围</td></tr>
+<tr><td>漏电</td><td>FF 多则漏电大（每 bit 多个 FF）</td><td>cell 密集，大容量下漏电更低</td></tr>
+<tr><td>面积</td><td>小容量省，大容量爆炸</td><td>大容量省，有最小实例面积底线</td></tr>
+<tr><td>门控粒度</td><td>细（逐组门控）</td><td>粗（整块 CS/CK/bank）</td></tr>
+</table>
+<p><b>取舍口诀</b>：小容量 + 高速 + 可细分门控 → regfile；大容量 + 漏电敏感 + 结构化 → SRAM。中间地带（~1K bit）看活动率：高活动率选 regfile（能门控），长期只存不读选 SRAM（retention 省漏电）。</p>
+<div class="card warn">
+<span class="label tip">常见误区</span>
+<p style="margin:0">用一大堆 FF 搭"寄存器堆"存几百 byte 配置——FF 漏电和面积都比同容量 SRAM 高一个量级，且无法 retention 降压。配置类大表用 SRAM retention 视图，别用 FF 堆。</p>
+</div>
+</div>
+
+<div class="item mem" id="m-7">
+<h3><span class="num">M.7</span>存储器控制器 FSM：把上面串起来 <span class="badge MEM">MEM</span></h3>
+<p>一个支持 idle 门控 + retention + bank 掉电的控制器 FSM 骨架，把 M.1–M.3 时序排好：</p>
+<pre><code><span class="cm">// 存储器低功耗控制器 (示意, 省时钟复位)</span>
+<span class="kw">typedef enum</span> {ACTIVE, IDLE_GATE, RETENTION, BANK_OFF, WAKEUP} m_state_t;
+<span class="kw">m_state_t</span> m_state; <span class="kw">reg</span> cs_n, vret_en, bsw_off;   <span class="cm">// 枚举状态 + 控制输出</span>
+<span class="kw">always</span> @(<span class="kw">posedge</span> clk) <span class="kw">begin</span>
+    <span class="kw">case</span> (m_state)
+        ACTIVE:    <span class="kw">if</span> (!access && idle_cnt&gt;T_IDLE) <span class="kw">begin</span> cs_n&lt;=<span class="num">1</span>; m_state&lt;=IDLE_GATE; <span class="kw">end</span> <span class="cm">// M.1</span>
+        IDLE_GATE: <span class="kw">if</span> (idle_cnt&gt;T_RET)   <span class="kw">begin</span> vret_en&lt;=<span class="num">1</span>; m_state&lt;=RETENTION; <span class="kw">end</span>   <span class="cm">// 进 M.2</span>
+        RETENTION: <span class="kw">if</span> (idle_cnt&gt;T_PG)   <span class="kw">begin</span> bsw_off&lt;=<span class="num">1</span>; m_state&lt;=BANK_OFF; <span class="kw">end</span>  <span class="cm">// 进 M.3</span>
+        BANK_OFF:  <span class="kw">if</span> (access_req)     <span class="kw">begin</span> bsw_off&lt;=<span class="num">0</span>; m_state&lt;=WAKEUP; <span class="kw">end</span>     <span class="cm">// 唤醒</span>
+        WAKEUP:    <span class="kw">if</span> (pwrok && vdd_stable) <span class="kw">begin</span> vret_en&lt;=<span class="num">0</span>; cs_n&lt;=<span class="num">0</span>; m_state&lt;=ACTIVE; <span class="kw">end</span>
+    <span class="kw">endcase</span>
+<span class="kw">end</span>
+<span class="cm">// 深度按空闲时长递进: 门控(快)→retention(中)→PG(慢省最多), 呼应 L1.7 睡眠分层</span></code></pre>
+
+<div class="think" role="region" aria-label="思考题与提示">
+<h4>思考题</h4>
+<ol>
+  <li>一块 256Kbit SRAM 长期只读不写，idle 时该用 CS 门控还是 retention？
+    <div class="hint">看空闲时长。短空闲用 CS 门控（M.1，唤醒 1–2 拍）；长期不访问用 retention（M.2，漏电降 5–10×，唤醒 μs）。两者按 T_IDLE/T_RET 阈值切换（M.7）。</div>
+  </li>
+  <li>为什么字节写屏蔽（M.4）能省写功耗？不用它会怎样？
+    <div class="hint">部分字节写入时，屏蔽使未改字节位线不充放电，省 ~75% 写翻转。不用则要么整字强写（多余翻转），要么软件读-改-写（多一拍读功耗）。</div>
+  </li>
+  <li>几百 byte 的配置表用 FF 堆还是 SRAM？
+    <div class="hint">几百 byte（几 Kbit）已过 regfile 甜点，且配置表长期只读不写——用 SRAM retention 视图（M.2/M.6）：漏电低、可降压保持。FF 堆漏电和面积都高一个量级。</div>
+  </li>
+</ol>
+</div>
+</div>
+</section>
+
+<hr><div class="part-label">— 端到端案例 —</div>
+<section id="case">
+<h2><span class="tag" style="background:var(--warn)">CASE</span>端到端案例：视频解码单元功耗优化全流程</h2>
+<div class="layer-intro">
+<p>前面各层（L1–L4 + Flow）与存储器专章是分散的知识点。本节用一个<b>贯穿案例</b>把它们串起来——一个移动 SoC 的 H.264 视频解码单元（VDU），从 spec 到签核，看每层决策如何落地、层间如何衔接。目标是让"L1→L4→Flow"从抽象对应变成可追踪的工程链路。</p>
+</div>
+
+<div class="card good">
+<span class="label good">需求与预算</span>
+<p style="margin:0">1080p60 H.264 解码 · 28nm 工艺 · VDU 功耗预算 <b>300 mW</b>（其中动态 200 mW + 漏电 100 mW，28nm 漏电已占 1/3——见 L4.1）。时钟域：熵解码 / 反量化 / 运动补偿 / 去块滤波 四级流水。</p>
+</div>
+
+<h3>L1 · 架构决策（定 V、f、电源域）</h3>
+<table aria-label="L1 · 架构决策（定 V、f、电源域）速查表">
+<tr><th>决策</th><th>选择</th><th>对应条目</th></tr>
+<tr><td>电源域</td><td>VDU 独立电源域（可 PG）；DPB 参考帧 SRAM 单独 0.9V 域；总线接口 always-on</td><td>L1.3 / L1.7</td></tr>
+<tr><td>DVFS</td><td>解码忙时 1.0V/500MHz，应用待机 0.8V/200MHz；OPP 表 + 先降频后降压 FSM</td><td>L1.1</td></tr>
+<tr><td>时钟架构</td><td>四级流水各自时钟域 + glitch-free mux 切频；帧间 idle 分时钟门控</td><td>L1.4</td></tr>
+<tr><td>存储</td><td>DPB banked SRAM，空闲 bank 进 retention；scratchpad 存中间帧</td><td>L1.6 / 存储器专章 M.2/M.3</td></tr>
+<tr><td>睡眠分层</td><td>帧间 idle（μs 级）→ 浅睡门控；应用退出（ms 级）→ 深睡 PG</td><td>L1.7</td></tr>
+</table>
+
+<h3>L2 · RTL 落地（控 α、局部 f）</h3>
+<table aria-label="L2 · RTL 落地（控 α、局部 f）速查表">
+<tr><th>手段</th><th>在 VDU 怎么做</th><th>对应条目</th></tr>
+<tr><td>ICG</td><td>每级流水 enable 打拍推断 ICG；运动补偿无 MV 时门控整级</td><td>L2.1</td></tr>
+<tr><td>操作数隔离</td><td>反变换 idle 时锁存残差输入，加法树不空翻</td><td>L2.2</td></tr>
+<tr><td>FSM</td><td>帧级 FSM gray 编码 + default 兜底，禁 full_case</td><td>L2.3</td></tr>
+<tr><td>总线低翻转</td><td>参考帧地址用 gray 计数器送长线</td><td>L2.4</td></tr>
+<tr><td>握手防翻</td><td>流水级 valid 无效时数据/地址保持，bubble 不翻总线</td><td>L2.5</td></tr>
+<tr><td>复位树</td><td>异步复位 + 同步释放，按级分段释放削 di/dt</td><td>L2.9</td></tr>
+</table>
+
+<h3>L3 · 物理实现（落库单元 + UPF）</h3>
+<table aria-label="L3 · 物理实现（落库单元 + UPF）速查表">
+<tr><th>实现</th><th>在 VDU 怎么做</th><th>对应条目</th></tr>
+<tr><td>ICG 物理化</td><td>RTL ICG 映射 CKLNQ 库单元 + dont_touch + minimum_bitwidth 4</td><td>L3.2</td></tr>
+<tr><td>多 Vt</td><td>运动补偿关键路径 LVT，控制/配置逻辑 HVT 降漏电</td><td>L3.3</td></tr>
+<tr><td>PG 单元</td><td>header switch + 输出 isolation + 帧计数/配置 retention</td><td>L3.1</td></tr>
+<tr><td>SRAM 保持</td><td>空闲 DPB bank 降到 V_ret，字线/读放关断</td><td>L3.5 / M.2</td></tr>
+<tr><td>DFT</td><td>ICG 接 TE(scan_en)，扫描链避开 VDU 断电段单独成链</td><td>L3.7</td></tr>
+</table>
+
+<h3>L4 · 工艺认知（解释为什么必须这么做）</h3>
+<ul style="margin:10px 0 10px 24px">
+  <li>28nm 漏电占 1/3 → PG 不是可选（L4.1/Dennard 失效，L4.5）</li>
+  <li>FF/125°C 漏电是 SS/−40°C 的 ~30× → 漏电签核必跑高温 FF 角（L4.2 / F.4）</li>
+  <li>VDU 待机时若进近阈值（0.5V）能效高但频率跌——这里不追求，DVFS 到 0.8V 已够（L4.3）</li>
+</ul>
+
+<h3>Flow · 签核闭环（量化验证）</h3>
+<table aria-label="Flow · 签核闭环（量化验证）速查表">
+<tr><th>阶段</th><th>动作</th><th>结果</th></tr>
+<tr><td>F.1 预算</td><td>RTL 估算 ±30% → 综合后 ±20% → 门级 ±10%</td><td>RTL 估 320mW，需优化</td></tr>
+<tr><td>F.2 门级签核</td><td>SDF+VCD，跑 TYPICAL(解码) + WORST(全流水拉满)</td><td>TYPICAL <b>280mW</b>（<300 预算 ✓）</td></tr>
+<tr><td>F.2.1 测量语义</td><td>报平均功耗(续航) + 瞬时峰值(IR-Drop)</td><td>峰值 1.8× 平均，供电源网络</td></tr>
+<tr><td>F.3 IR-Drop</td><td>跑 PG 唤醒涌流 + 复位瞬间 + 时钟树翻转</td><td>分段唤醒后峰值压降 <5% ✓</td></tr>
+<tr><td>F.4 漏电签核</td><td>MCMM，FF/125°C/1.1V 最差角</td><td>高温漏电 95mW（<100 ✓）</td></tr>
+<tr><td>F.5 交接</td><td>用例名/FSDB/scope=SOC.VDU/SDF角/门控摘要</td><td>PA 接收无回退</td></tr>
+</table>
+
+<div class="card good">
+<span class="label good">层间衔接实例化</span>
+<table style="margin:0">
+<tr><th>衔接</th><th>在本案例的具体链路</th></tr>
+<tr><td>L1→L2</td><td>L1 定"VDU 可 PG + DVFS 1.0/0.8V" → L2 实现 DVFS FSM、各级 ICG、帧间门控</td></tr>
+<tr><td>L2→L3</td><td>L2 写 ICG 模板 → L3 映射 CKLNQ+dont_touch；L2 留 iso/sleep 接口 → L3 插 header/isolation/retention</td></tr>
+<tr><td>L3→L4</td><td>L3 选运动补偿 LVT/控制 HVT → L4 解释"HVT 漏电低 10× 因 Vt 指数漏电"</td></tr>
+<tr><td>L1–L4→Flow</td><td>各层效果 → F.2 PTPX 量化(280mW)、F.3 IR-Drop 验唤醒、F.4 漏电签 FF 角</td></tr>
+</table>
+</div>
+
+<div class="think" role="region" aria-label="思考题与提示">
+<h4>思考题</h4>
+<ol>
+  <li>若 F.1 RTL 估算 320mW 超预算，应回哪层优化？先动 L1 还是 L2？
+    <div class="hint">先看超的是动态还是漏电。动态超→L2(门控/隔离)成本低先做；漏电超→L1(PG 域划分)或 L3(多Vt)。L1 杠杆大但重构代价高，L2 改 RTL 见效快。</div>
+  </li>
+  <li>VDU 帧间 idle 只有 μs 级，为什么用浅睡门控而不是深睡 PG？
+    <div class="hint">深睡唤醒延迟 μs~ms，可能超过帧间 idle；且唤醒能耗 > 短 idle 省的漏电（L1.7 break-even）。μs 级只配浅睡门控。</div>
+  </li>
+  <li>IR-Drop 签核若用 TYPICAL 平均功耗而非瞬时峰值，会漏掉什么？
+    <div class="hint">漏掉 PG 唤醒/复位那一拍的 di/dt 尖峰——平均把尖峰摊平，电源网络看似有余量实则过冲（F.2.1）。</div>
+  </li>
+</ol>
+</div>
+</section>
+
+<hr><section id="sum">
+<h2><span class="tag" style="background:var(--accent2);color:#0d1117">SUM</span>全谱速查总表（按 L1→L4→Flow）</h2>
+
+<h3>L1 系统架构级</h3>
+<table aria-label="L1 系统架构级速查表">
+<tr><th>#</th><th>要点</th><th>核心动作</th><th>省哪个量</th><th>工程落地</th></tr>
+<tr><td>L1.1</td><td>DVFS / AVFS</td><td>按负载降频降压，先降频后降压/先升压后升频；AVFS 用时延传感器闭环调压；含 droop/load-line/PMIC/PLL lock/flush 协议</td><td>f、V、I<sub>leak</sub></td><td>DVFS 控制器 + OPP 表 + 监测器 + 软件</td></tr>
+<tr><td>L1.2</td><td>多电压域/电压岛</td><td>慢块低压快块高压、always-on 最小化、跨域 level shifter、岛物理连续</td><td>V</td><td>架构 + floorplan + UPF create_power_domain</td></tr>
+<tr><td>L1.3</td><td>电源域 PG 架构</td><td>域划分 + header/footer + 分段唤醒削涌流</td><td>I<sub>leak</sub></td><td>UPF + 后端开关单元</td></tr>
+<tr><td>L1.4</td><td>时钟架构</td><td>glitch-free mux + 分频策略 + 多域规划</td><td>f</td><td>无毛刺切换电路</td></tr>
+<tr><td>L1.5</td><td>数据通路架构</td><td>并行 vs 共享取舍、串行化宽运算</td><td>C、α</td><td>吞吐/功耗预算权衡</td></tr>
+<tr><td>L1.6</td><td>存储架构</td><td>banking + scratchpad vs cache + retention 策略</td><td>α、I<sub>leak</sub></td><td>SRAM 编译器 + 控制器 FSM</td></tr>
+<tr><td>L1.7</td><td>睡眠分层</td><td>浅睡(门控)→深睡(PG)→关电，按空闲时长选深度</td><td>α、I<sub>leak</sub></td><td>电源管理 FSM</td></tr>
+<tr><td>L1.8</td><td>软硬件协同</td><td>主动进 sleep / 少集成无用 IP / 集中算力</td><td>α、I<sub>leak</sub></td><td>软件驱动 + 硬件 sleep 接口</td></tr>
+</table>
+
+<h3>L2 RTL/微架构级</h3>
+<table aria-label="L2 RTL/微架构级速查表">
+<tr><th>#</th><th>要点</th><th>核心动作</th><th>省哪个量</th><th>DC/验证</th></tr>
+<tr><td>L2.1</td><td>时钟门控 ICG</td><td>enable 打一拍→推断 ICG；手动例化+dont_touch</td><td>α（时钟翻转）</td><td>insert_clock_gating / report_clock_gating</td></tr>
+<tr><td>L2.2</td><td>操作数隔离</td><td>使能无效时锁存保持输入</td><td>α</td><td>set_operand_isolation / report_power</td></tr>
+<tr><td>L2.3</td><td>FSM 编码</td><td>gray + default 兜底；禁 full_case/parallel_case</td><td>α</td><td>set_fsm_encoding -type gray</td></tr>
+<tr><td>L2.4</td><td>总线低翻转</td><td>gray 地址 / Bus-Invert / 高位屏蔽</td><td>α、C</td><td>report_power net 翻转率排序</td></tr>
+<tr><td>L2.5</td><td>握手防翻</td><td>valid 驱动数据保持 / WSTRB 字节屏蔽</td><td>α</td><td>report_power 接口 net</td></tr>
+<tr><td>L2.6</td><td>毛刺抑制</td><td>长组合链插流水寄存器、优先级重排</td><td>α</td><td>report_power internal switching</td></tr>
+<tr><td>L2.7</td><td>条件屏蔽</td><td>输出 mux 钳位 / 输入屏蔽（更彻底）</td><td>α</td><td>set_operand_isolation</td></tr>
+<tr><td>L2.8</td><td>三态避免+共享</td><td>片内 mux 替代三态；资源分时复用</td><td>α、C</td><td>Spyglass lint + DC area</td></tr>
+<tr><td>L2.9</td><td>复位树</td><td>异步复位+同步释放；RTS 扇出平衡；分段释放</td><td>可靠性/IR-Drop（非省功耗）</td><td>recovery/removal STA + IR-Drop</td></tr>
+<tr><td>L2.10</td><td>多电压域</td><td>多 V<sub>dd</sub> + level shifter 跨压域</td><td>V（经 V²）</td><td>UPF + CDC 跨压域</td></tr>
+<tr><td>L2.11</td><td>过度优化代价</td><td>ICG/串行化/PG/DVFS 各有收益拐点，越过即净亏</td><td>—（反向权衡）</td><td>report_power 前后对比</td></tr>
+</table>
+
+<h3>L3 门级/物理级</h3>
+<table aria-label="L3 门级/物理级速查表">
+<tr><th>#</th><th>要点</th><th>核心动作</th><th>省哪个量</th><th>工程落地</th></tr>
+<tr><td>L3.1</td><td>PG 物理单元</td><td>header/footer switch + isolation cell + retention register</td><td>I<sub>leak</sub></td><td>UPF + 后端插入</td></tr>
+<tr><td>L3.2</td><td>ICG 物理实现</td><td>CKLNQ/CKGTE 库单元 + dont_touch + minimum_bitwidth</td><td>α</td><td>工艺库 .db + DC 综合</td></tr>
+<tr><td>L3.3</td><td>多 Vt 混合</td><td>关键路径 LVT / 非关键换 HVT；DC 自动混合</td><td>I<sub>leak</sub></td><td>set_max_leakage_power</td></tr>
+<tr><td>L3.4</td><td>漏电抑制（体偏/堆叠/栅长/IVC）</td><td>RBB/FBB 调 Vt、stack effect、栅长偏置、输入向量控制；FD-SOI 体偏最强</td><td>I<sub>leak</sub></td><td>工艺/后端（FD-SOI 更有效）；IVC 属 RTL/微架构</td></tr>
+<tr><td>L3.5</td><td>SRAM 物理模式</td><td>与通用 PG/retention 的机制差异 + 编译器/UPF 落点</td><td>I<sub>leak</sub></td><td>编译器 retention 视图 + UPF（细节见 MEM 章一条龙）</td></tr>
+<tr><td>L3.6</td><td>tie cell</td><td>未用输入接 TIEH/TIEL 防浮空直通漏电</td><td>I<sub>leak</sub></td><td>IO ring + Spyglass lint</td></tr>
+<tr><td>L3.7</td><td>DFT 冲突</td><td>ICG 接 TE / 扫描链绕开断电域 / retention 扫描旁路</td><td>—（可测性）</td><td>scan_en 端口 + UPF test mode</td></tr>
+<tr><td>L3.8</td><td>UPF 功耗意图</td><td>create_power_domain/switch + set_isolation/level_shifter/retention + power_state_table</td><td>I<sub>leak</sub></td><td>IEEE 1801 UPF（DC/Formality/后端/PTPX 共享）</td></tr>
+<tr><td>L3.9</td><td>PG 接口约定</td><td>iso_en/sleep_n/save_n/restore/nsh/pwrok/wake_ack 掉电/唤醒握手</td><td>—（可靠性）</td><td>RTL PG 控制器 FSM + UPF 单元</td></tr>
+</table>
+
+<h3>L4 工艺/器件级</h3>
+<table aria-label="L4 工艺/器件级速查表">
+<tr><th>#</th><th>要点</th><th>核心认知</th><th>工程含义</th></tr>
+<tr><td>L4.1</td><td>漏电机理</td><td>亚阈值 I<sub>sub</sub> + 栅隧穿 I<sub>gate</sub> + 结 BTBT I<sub>j</sub> + GIDL</td><td>≤28nm 栅漏电被 Hi-K 抑制，主导项回到 I<sub>sub</sub>+GIDL+BTBT</td></tr>
+<tr><td>L4.2</td><td>Vt 指数漏电</td><td>I<sub>off</sub>∝exp(−V<sub>th</sub>/nV<sub>T</sub>)，Vt↑100mV→漏电↓10×</td><td>HVT vs LVT 的选择依据</td></tr>
+<tr><td>L4.3</td><td>近阈值计算</td><td>能量甜点在 V<sub>dd</sub>≈0.3–0.5V，能效 5–10×</td><td>IoT/always-on 域的工艺选择</td></tr>
+<tr><td>L4.4</td><td>SOI vs FinFET</td><td>FD-SOI 体偏极强(±150mV)，FinFET 体偏弱</td><td>体偏策略取决于工艺选型</td></tr>
+<tr><td>L4.5</td><td>Dennard 失效</td><td>Vt 不能等比例降→漏电爆炸→功耗密度上升</td><td>低功耗从 optional 变 mandatory</td></tr>
+<tr><td>L4.6</td><td>老化与工艺变异</td><td>NBTI/HCI 老化漂 Vt + 工艺变异漏电长尾 + Monte Carlo 统计漏电</td><td>签核含老化末期 + 高百分位漏电角</td></tr>
+</table>
+
+<h3>Flow 功耗管理流程</h3>
+<table aria-label="Flow 功耗管理流程速查表">
+<tr><th>#</th><th>阶段</th><th>核心动作</th><th>精度</th><th>工具</th></tr>
+<tr><td>F.1</td><td>功耗预算</td><td>Spec→RTL→Synth→Gate 四阶段精度递进</td><td>±50%→±10%</td><td>Spreadsheet→DC→PTPX</td></tr>
+<tr><td>F.2</td><td>门级签核</td><td>门级+SDF+VCD/FSDB 反标 + PTPX</td><td>±10%</td><td>VCS + PTPX/PrimePower</td></tr>
+<tr><td>F.2.1</td><td>测量方法论</td><td>平均/瞬时/峰值语义 + 时间窗 + 翻转率提取</td><td>语义标注</td><td>report_power 滑窗 + Redhawk 瞬时</td></tr>
+<tr><td>F.3</td><td>IR-Drop 签核</td><td>复位 di/dt + PG 涌流 + 时钟树翻转</td><td>签核级</td><td>Redhawk/Voltus</td></tr>
+<tr><td>F.4</td><td>漏电签核</td><td>MCMM multi-corner + 高温高漏角 FF/125°C</td><td>签核级</td><td>PTPX report_leakage_power</td></tr>
+<tr><td>F.5</td><td>PA 交接</td><td>用例名/波形格式/scope/SDF角/门控摘要/采样率</td><td>—</td><td>文档+流程</td></tr>
+<tr><td>F.6</td><td>调试 + ECO</td><td>层级分解定位翻转热点 + 综合后 ECO 补 ICG/换 Vt/插隔离</td><td>签核级</td><td>report_power -hierarchy + PowerArtist</td></tr>
+<tr><td>F.7</td><td>硅后测量</td><td>板级/片上传感器实测 + 前/后硅模型校验闭环</td><td>实测</td><td>PMIC 读数 + 片上传感器</td></tr>
+</table>
+
+<h3>存储器低功耗专章</h3>
+<table aria-label="存储器低功耗专章速查表">
+<tr><th>#</th><th>要点</th><th>核心动作</th><th>省哪个量</th><th>工程落地</th></tr>
+<tr><td>M.1</td><td>Memory gating</td><td>CS/CK 门控 + 地址隔离，idle 让外围停转</td><td>α（外围空转）</td><td>控制器 FSM + ICG 套存储器时钟</td></tr>
+<tr><td>M.2</td><td>Retention SRAM</td><td>降压 V<sub>ret</sub> 保持数据，漏电降 5–10×</td><td>I<sub>leak</sub></td><td>编译器 retention 视图 + V<sub>ret</sub> 供电脚</td></tr>
+<tr><td>M.3</td><td>Bank power-down</td><td>不用的 bank 独立电源域掉电</td><td>I<sub>leak</sub></td><td>UPF 每 bank 一域 + 掉电握手</td></tr>
+<tr><td>M.4</td><td>读写屏蔽</td><td>字节写屏蔽 BWEM + 写使能门控 + 避免读改写</td><td>α（写翻转）</td><td>控制器按 WSTRB 生成 bwe</td></tr>
+<tr><td>M.5</td><td>编译器选项</td><td>单口/双口、低功耗/高密度、retention/sleep 视图选型</td><td>C、I<sub>leak</sub></td><td>memory compiler IP 规划阶段</td></tr>
+<tr><td>M.6</td><td>Regfile vs SRAM</td><td>&lt;1Kbit regfile 可门控；&gt;1Kbit SRAM；按活动率取舍</td><td>α、I<sub>leak</sub></td><td>容量甜点 + 活动率判定</td></tr>
+<tr><td>M.7</td><td>控制器 FSM</td><td>门控→retention→PG 按空闲时长递进 + 唤醒握手</td><td>—（编排）</td><td>状态机 + T_IDLE/T_RET 阈值</td></tr>
+</table>
+
+<div class="card good" style="margin-top:24px">
+<span class="label good">层级间衔接关系</span>
+<table style="margin:0">
+<tr><th>从</th><th>到</th><th>衔接</th></tr>
+<tr><td>L1 架构</td><td>L2 RTL</td><td>L1 定电源域/时钟域/电压档 → L2 实现门控/隔离/FSM/复位</td></tr>
+<tr><td>L2 RTL</td><td>L3 门级</td><td>L2 写 ICG 模板 → L3 映射到 CKLNQ 库单元+dont_touch</td></tr>
+<tr><td>L3 门级</td><td>L4 工艺</td><td>L3 选 Multi-Vt → L4 解释为什么 HVT 比 LVT 漏电低 10×</td></tr>
+<tr><td>L1–L4</td><td>Flow</td><td>各层优化效果 → Flow PTPX/IR-Drop/漏电报告量化验证</td></tr>
+</table>
+</div>
+
+<h3>反向决策树：降哪类功耗 → 指哪几条</h3>
+<p>从"我遇到什么功耗问题"出发，反向定位手段。先分清<b>动态</b>（α·C·V²·f，翻转才耗）还是<b>静态/漏电</b>（V·I<sub>leak</sub>，上电就漏），再按场景下钻：</p>
+<table>
+<tr><th>问题</th><th>先判动态/静态</th><th>首选手段（按杠杆排序）</th><th>对应条目</th></tr>
+<tr><td rowspan="2">整体动态功耗高（翻转载荷大）</td><td rowspan="2">动态</td><td>① 时钟门控（最大单点）② 操作数隔离 ③ 总线/握手低翻转</td><td>L2.1 / L2.2 / L2.4 / L2.5</td></tr>
+<tr><td>④ DVFS 降频降压（V² 收益）⑤ 存储器 gating/读写屏蔽</td><td>L1.1 / M.1 / M.4</td></tr>
+<tr><td>待机/漏电高（不工作也耗）</td><td>静态</td><td>① 电源门控 PG（最大）② 多 Vt 换 HVT ③ SRAM retention/bank 掉电 ④ 体偏 RBB</td><td>L1.3/L3.1 / L3.3 / M.2/M.3 / L3.4</td></tr>
+<tr><td>时钟树功耗大</td><td>动态</td><td>① ICG 门控时钟树分支 ② 分频降局部 f ③ CTS 平衡扇出削翻转</td><td>L2.1 / L1.4 / L2.9</td></tr>
+<tr><td>存储器功耗大</td><td>动态+静态</td><td>① idle 门控 ② 字节写屏蔽 ③ retention/bank 掉电 ④ 编译器低功耗视图 ⑤ regfile↔SRAM 取舍</td><td>M.1–M.7</td></tr>
+<tr><td>峰值功耗/IR-Drop 过冲</td><td>动态（瞬时）</td><td>① 分段复位/唤醒削 di/dt ② 错峰访问 ③ 电源网络按峰值 1.2× 预算</td><td>F.3 / L2.9 / L3.9</td></tr>
+<tr><td>唤醒慢 / 唤醒死机</td><td>可靠性</td><td>① 查 PG 握手时序（flush→save→isolate→断电）② pwrok/PLL_locked 等待 ③ DVFS flush 协议</td><td>L3.9 / L1.1</td></tr>
+<tr><td>优化反而不省（过拐点）</td><td>反向权衡</td><td>停止优化——各手段有收益拐点，越过即净亏</td><td>L2.11</td></tr>
+<tr><td>功耗预算早期估不准</td><td>流程</td><td>按阶段精度递进：Spec±50% → RTL±30% → 综合±20% → 门级±10%</td><td>F.1</td></tr>
+</table>
+<div class="quote">口诀：<b>动态先门控后降频，静态先 PG 后多 Vt，峰值靠分段，存储单独章，过拐点即停</b>。</div>
+
+<h3>术语缩写表</h3>
+<table aria-label="术语缩写表">
+<tr><th>缩写</th><th>全称</th><th>含义 / 所在条目</th></tr>
+<tr><td>α (alpha)</td><td>activity factor</td><td>翻转率，动态功耗线性项，L2 主控变量</td></tr>
+<tr><td>ICG</td><td>Integrated Clock Gating</td><td>集成时钟门控单元，L2.1/L3.2</td></tr>
+<tr><td>PG</td><td>Power Gating</td><td>电源门控，断域电源省漏电，L1.3/L3.1</td></tr>
+<tr><td>DVFS / AVFS</td><td>Dynamic/Adaptive Voltage &amp; Frequency Scaling</td><td>动态/自适应电压频率调节，L1.1</td></tr>
+<tr><td>OPP</td><td>Operating Performance Point</td><td>(V, f) 工作点，L1.1</td></tr>
+<tr><td>MCMM</td><td>Multi-Corner Multi-Mode</td><td>多工艺角多模式签核，F.4</td></tr>
+<tr><td>UPF</td><td>Unified Power Format (IEEE 1801)</td><td>功耗意图描述，L3.8</td></tr>
+<tr><td>isolation cell</td><td>—</td><td>隔离单元，掉电输出钳定，L3.1</td></tr>
+<tr><td>retention register</td><td>—</td><td>保持寄存器，影子 latch 存状态，L3.1</td></tr>
+<tr><td>level shifter (LS)</td><td>—</td><td>电平转换器，跨压域，L2.10</td></tr>
+<tr><td>header/footer switch</td><td>—</td><td>PMOS/NMOS 电源开关，L3.1</td></tr>
+<tr><td>multi-Vt</td><td>multi threshold voltage</td><td>HVT/SVT/LVT 混合，L3.3</td></tr>
+<tr><td>RBB / FBB</td><td>Reverse/Forward Body Bias</td><td>反/正向体偏置，L3.4</td></tr>
+<tr><td>V<sub>ret</sub></td><td>retention voltage</td><td>数据保持电压，L3.5/M.2</td></tr>
+<tr><td>GIDL</td><td>Gate-Induced Drain Leakage</td><td>栅致漏极漏电，L4.1</td></tr>
+<tr><td>BTBT</td><td>Band-to-Band Tunneling</td><td>带间隧穿（结漏电），L4.1</td></tr>
+<tr><td>FD-SOI / FinFET</td><td>Fully-Depleted SOI / Fin Field-Effect Transistor</td><td>器件结构，体偏有效性，L4.4</td></tr>
+<tr><td>DFT</td><td>Design for Test</td><td>可测性设计，与低功耗冲突，L3.7</td></tr>
+<tr><td>TE</td><td>Test Enable</td><td>ICG 测试使能脚，扫描强制透明，L3.2/L3.7</td></tr>
+<tr><td>IR-Drop</td><td>—</td><td>电源网络压降，F.3</td></tr>
+<tr><td>PTPX / PrimePower</td><td>PrimeTime PX / PrimePower</td><td>门级功耗反标签核工具，F.2/F.4</td></tr>
+<tr><td>SDF / VCD / FSDB</td><td>Standard Delay Format / Value Change Dump / Fast Signal Database</td><td>时序/波形格式，F.2</td></tr>
+<tr><td>BWEM / BWE</td><td>Byte-Write Enable Mask / Byte-Write Enable</td><td>字节写屏蔽，M.4</td></tr>
+<tr><td>regfile</td><td>register file</td><td>寄存器堆，M.6</td></tr>
+</table>
+
+<h3>延伸阅读</h3>
+<p class="dim" style="margin-bottom:8px">手册讲"怎么做"，下列文献补"为什么"与"更深"。按主题分组，每条标注与本手册的对应层级。</p>
+<table aria-label="延伸阅读文献">
+<tr><th>主题</th><th>文献</th><th>价值 / 对应层级</th></tr>
+<tr><td><b>功耗公式与架构权衡</b></td><td>Rabaey & Pedram (eds.), <i>Low Power Design Methodologies</i>, Kluwer, 1996</td><td>低功耗设计方法论奠基，P=αCV²f 的架构级分解思路——L1 权衡框架的学术源头</td></tr>
+<tr><td><b>电源门控与 MTCMOS</b></td><td>Mutoh et al., "1-V power supply high-speed digital circuit technology with multithreshold-voltage CMOS," <i>IEEE JSSC</i>, 1995</td><td>MTCMOS/电源门控经典论文，header switch + 多 Vt 协同——L3.1/L3.3 物理基础</td></tr>
+<tr><td><b>时钟门控</b></td><td>Benini et al., "Automatic synthesis of low-power gated-clock finite-state machines," <i>IEEE TCAD</i>, 1996</td><td>ICG 自动综合与 FSM 时钟门控的理论——L2.1/L3.2 "DC 推断 ICG" 背后的工作</td></tr>
+<tr><td><b>近阈值/亚阈值计算</b></td><td>Wang & Chandrakasan, "Energy-aware DSPs for sensor network applications," <i>IEEE JSSC</i>, 2005; Calhoun & Chandrakasan, "Ultra-dynamic voltage scaling using sub-threshold operation," <i>IEEE TVLSI</i>, 2006</td><td>最小能量点(MEP)理论——L4.3 能量甜点的来源</td></tr>
+<tr><td><b>漏电机理与建模</b></td><td>Narendra et al. (eds.), <i>Leakage in Nanometer CMOS Technologies</i>, Springer, 2006</td><td>亚阈值/栅隧穿/GIDL/DIBL 全谱——L4.1/L4.2/L4.6 的器件级依据</td></tr>
+<tr><td><b>多电压域 / DVFS</b></td><td>Nowka et al., "A 32-bit PowerPC system-on-a-chip with support for dynamic voltage scaling and dynamic shutdown," <i>IEEE JSSC</i>, 2002</td><td>多电压岛 + DVFS 工程实现——L1.1/L1.2 的真实芯片案例</td></tr>
+<tr><td><b>UPF / 功耗意图</b></td><td>IEEE Std 1801-2018 (<i>UPF</i>); Goering, "Unified Power Format gains momentum," <i>EE Times</i>, 2007</td><td>UPF 标准本身——L3.8 命令集的权威来源</td></tr>
+<tr><td><b>SRAM 低功耗</b></td><td>Agarwal et al., "Process variation in embedded memories," <i>IEEE TVLSI</i>, 2005; Sinangil et al., "Memory design for energy-efficient embedded systems," <i>IEEE JETCAS</i>, 2013</td><td>SRAM 漏电/retention/变异——MEM 专章 + L4.6 工艺变异</td></tr>
+<tr><td><b>老化与可靠性</b></td><td>Schroder, <i>Negative Bias Temperature Instability</i>, Springer, 2014</td><td>NBTI/HCI 老化机理全书——L4.6 老化漂移的依据</td></tr>
+<tr><td><b>综述/教材</b></td><td>Piguet (ed.), <i>Low-Power Electronics Design</i>, CRC, 2005; Keating et al., <i>Low Power Methodology Manual</i>, Springer, 2007</td><td>系统级低功耗教材 + 工业界方法手册——全书架构与签核流程的范本</td></tr>
+</table>
+<p class="dim" style="margin-top:8px;font-size:12px">注：器件级物理推导、TCAD/SPICE 建模、IR-Drop 后端实操、漏电曲线推导不在本手册范围（属器件/工艺/PA 工程师），需深入查上述文献及工艺厂 Foundry Design Kit。</p>
+</section></main>
+<footer role="contentinfo">
+  低功耗数字芯片设计学习手册（抽象层级版） · P<sub>dyn</sub>=α·C·V²·f · P<sub>stat</sub>=V·I<sub>leak</sub><br>
+  L1 系统架构 → L2 RTL/微架构 → L3 门级/物理 → L4 工艺/器件 → Flow 管理流程<br>
+  配套工程源码见 <code>01~05_*/</code> 目录 · 按层级组织的 RTL 练习闭环
+</footer>
+
+</body>
+</html>
